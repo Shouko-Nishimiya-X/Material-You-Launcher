@@ -32,7 +32,7 @@ QRect scaled(const QRect& r)
 // Rotating shape that slowly morphs between two lobe counts
 void blob(QPainter& p, QPointF c, double radius, int lobes, const QColor& color, double time = 0, double speed = 0)
 {
-    const double t = speed == 0 ? 0 : 0.5 - 0.5 * qCos(time * 1.3 + lobes);
+    const double t = 0;  // shapes only rotate, no morphing
     const double spin = time * speed;
     const int other = lobes > 6 ? lobes - 4 : lobes + 4;
     QPolygonF poly;
