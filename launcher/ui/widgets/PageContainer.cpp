@@ -35,6 +35,7 @@
  *      limitations under the License.
  */
 
+#include <QPropertyAnimation>
 #include "PageContainer.h"
 #include "BuildConfig.h"
 #include "PageContainer_p.h"
@@ -231,6 +232,17 @@ void PageContainer::showPage(int row)
         m_pageStack->setCurrentIndex(m_currentPage->stackIndex);
         m_header->setText(m_currentPage->displayName());
         m_currentPage->opened();
+        // the new page slides up into place
+        QWidget* page = m_pageStack->currentWidget();
+        if (page && isVisible()) {
+            const QPoint target = m_pageStack->geometry().topLeft();
+            auto* slide = new QPropertyAnimation(page, "pos", page);
+            slide->setDuration(260);
+            slide->setEasingCurve(QEasingCurve::OutCubic);
+            slide->setStartValue(target + QPoint(0, 28));
+            slide->setEndValue(target);
+            slide->start(QAbstractAnimation::DeleteWhenStopped);
+        }
     } else {
         m_pageStack->setCurrentIndex(0);
         m_header->setText(QString());

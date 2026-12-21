@@ -16,7 +16,7 @@ class HomeView : public QWidget {
     Q_OBJECT
    public:
     HomeView(QItemSelectionModel* selection, std::function<QString(const QModelIndex&)> subtitle, QWidget* parent = nullptr);
-    void setPlayerName(const QString& name);
+    void setPlayer(const QString& name, const QPixmap& face);
     void refresh();
 
    signals:
@@ -61,6 +61,7 @@ class HomeView : public QWidget {
     WavyProgressBar* m_bar;
     QString m_status;
     QString m_player;
+    QPixmap m_face;
     int m_filter = 0;
     int m_scroll = 0;
     int m_scrollTarget = 0;

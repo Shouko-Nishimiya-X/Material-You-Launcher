@@ -52,5 +52,18 @@ QScrollBar:vertical { width: 10px; background: transparent; }
 QScrollBar:horizontal { height: 10px; background: transparent; }
 QScrollBar::handle { background: #49454f; border-radius: 5px; min-height: 30px; min-width: 30px; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+WideBar { border: none; spacing: 4px; padding: 6px; }
+WideBar QToolButton { background: #2b2930; border-radius: 18px; padding: 8px 14px; min-width: 130px; text-align: left; }
+WideBar QToolButton:hover { background: #4a4458; }
+WideBar QToolButton:pressed { background: #4f378b; border-radius: 8px; }
+WideBar QToolButton:disabled { color: #79747e; background: #211f26; }
+QTreeView, QTableView { border: none; border-radius: 16px; background: #211f26; padding: 4px; }
+QTreeView::item { min-height: 32px; }
+QTreeView::item:hover { background: #36343b; }
+QTreeView::item:selected { background: #4f378b; color: #e6e0e9; }
+QHeaderView::section { background: #2b2930; border: none; padding: 7px 10px; }
+QCheckBox::indicator, QRadioButton::indicator { width: 16px; height: 16px; border: 2px solid #938f99; border-radius: 5px; }
+QRadioButton::indicator { border-radius: 10px; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: #d0bcff; border-color: #d0bcff; }
 )";
 }

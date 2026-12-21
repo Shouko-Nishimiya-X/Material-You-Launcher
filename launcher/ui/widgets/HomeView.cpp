@@ -148,9 +148,10 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     connect(model, &QAbstractItemModel::layoutChanged, this, [this] { refresh(); });
 }
 
-void HomeView::setPlayerName(const QString& name)
+void HomeView::setPlayer(const QString& name, const QPixmap& face)
 {
     m_player = name;
+    m_face = face;
     update();
 }
 
@@ -353,7 +354,19 @@ void HomeView::paintEvent(QPaintEvent*)
     const QRect a = accountRect();
     box(p, a, 36, kCard);
     blob(p, { a.x() + 40.0, a.y() + 36.0 }, 24 + 3 * glow(Account), 9, kPrimary, m_time, 0.4);
-    text(p, { a.x() + 16, a.y() + 12, 48, 48 }, m_player.left(1).toUpper(), 20, kOnPrimary, Qt::AlignCenter, true);
+    const QRect avatar(a.x() + 20, a.y() + 16, 40, 40);
+    if (m_face.isNull()) {
+        // no skin yet: fall back to the initial
+        text(p, avatar, m_player.left(1).toUpper(), 20, kOnPrimary, Qt::AlignCenter, true);
+    } else {
+        p.save();
+        QPainterPath clip;
+        clip.addRoundedRect(avatar, 10, 10);
+        p.setClipPath(clip);
+        p.setRenderHint(QPainter::SmoothPixmapTransform, false);  // keep skin pixels sharp
+        p.drawPixmap(avatar, m_face);
+        p.restore();
+    }
     text(p, { a.x() + 78, a.y() + 14, 146, 24 }, m_player.isEmpty() ? tr("Sin cuenta") : m_player, 18, kText,
          Qt::AlignLeft | Qt::AlignVCenter, true);
     text(p, { a.x() + 78, a.y() + 40, 146, 20 }, m_player.isEmpty() ? tr("Toca para iniciar sesión") : tr("Jugador"), 13, kMuted,

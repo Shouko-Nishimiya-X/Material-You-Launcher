@@ -201,7 +201,7 @@ void MainWindow::setupHomeView()
 
     auto updatePlayer = [home] {
         const auto account = APPLICATION->accounts()->defaultAccount();
-        home->setPlayerName(account ? account->profileName() : QString());
+        home->setPlayer(account ? account->profileName() : QString(), account ? account->getFace(256, 256) : QPixmap());
     };
     connect(APPLICATION->accounts(), &AccountList::defaultAccountChanged, home, updatePlayer);
     connect(APPLICATION->accounts(), &AccountList::listChanged, home, updatePlayer);

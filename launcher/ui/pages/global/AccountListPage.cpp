@@ -56,6 +56,13 @@
 AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new Ui::AccountListPage)
 {
     ui->setupUi(this);
+    const std::pair<QAction*, const char*> icons[] = {
+        { ui->actionAddMicrosoft, "new" },   { ui->actionAddOffline, "new" },   { ui->actionAddElyby, "new" },
+        { ui->actionAddCustom, "new" },      { ui->actionRefresh, "refresh" },  { ui->actionRemove, "delete" },
+        { ui->actionSetDefault, "star" },    { ui->actionNoDefault, "accounts" }, { ui->actionManageSkins, "resourcepacks" },
+    };
+    for (const auto& [action, name] : icons)
+        action->setIcon(QIcon::fromTheme(name));
     ui->listView->setEmptyString(
         tr("Welcome!\n"
            "If you're new here, you can select the \"Add Microsoft\" button to link your Microsoft account."));
