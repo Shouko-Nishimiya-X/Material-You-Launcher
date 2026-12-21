@@ -1205,6 +1205,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/VersionSelectWidget.h
     ui/widgets/ProgressWidget.h
     ui/widgets/ProgressWidget.cpp
+    ui/widgets/HomeView.h
+    ui/widgets/HomeView.cpp
     ui/widgets/WideBar.h
     ui/widgets/WideBar.cpp
     ui/widgets/AppearanceWidget.h

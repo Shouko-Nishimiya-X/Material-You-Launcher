@@ -701,7 +701,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
         // Theming
         m_settings->registerSetting("IconTheme", QString("fluent_dark"));
-        m_settings->registerSetting("ApplicationTheme", QString("freesm"));
+        m_settings->registerSetting("ApplicationTheme", QString("m3-expressive"));
         m_settings->registerSetting("BackgroundCat", QString("typescript"));
         m_settings->registerSetting("Snow", false);
 
@@ -1345,11 +1345,7 @@ bool Application::createSetupWizard()
         if (!validIcons)
             settings()->set("IconTheme", QString("fluent_dark"));
         if (!validWidgets) {
-#if defined(Q_OS_LINUX)
-            const QString style = "system";
-#else
-            const QString style = QStringLiteral("freesm");
-#endif
+            const QString style = QStringLiteral("m3-expressive");
 
             settings()->set("ApplicationTheme", style);
         }

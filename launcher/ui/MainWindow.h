@@ -221,6 +221,8 @@ class MainWindow : public QMainWindow {
     void refreshCurrentInstance();
 
    private:
+    void setupHomeView();
+
     void retranslateUi();
 
     void updateInstanceToolBarOrientation(Qt::Orientation orientation);

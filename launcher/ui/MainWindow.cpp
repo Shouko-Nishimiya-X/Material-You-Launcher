@@ -38,6 +38,11 @@
  *      limitations under the License.
  */
 
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+
+#include "ui/widgets/HomeView.h"
 #include "Application.h"
 #include "BuildConfig.h"
 #include "FileSystem.h"
@@ -145,6 +150,84 @@ QString profileInUseFilter(const QString& profile, bool used)
     }
 }
 }  // namespace
+
+static QString instanceSubtitle(const QModelIndex& index)
+{
+    auto* instance = static_cast<BaseInstance*>(index.data(InstanceList::InstancePointerRole).value<void*>());
+    if (!instance)
+        return {};
+    QString loader = "Vanilla";
+    QString version;
+    QFile file(FS::PathCombine(instance->instanceRoot(), "mmc-pack.json"));
+    if (file.open(QIODevice::ReadOnly)) {
+        const auto components = QJsonDocument::fromJson(file.readAll()).object()["components"].toArray();
+        for (const auto& value : components) {
+            const auto component = value.toObject();
+            const QString uid = component["uid"].toString();
+            if (uid == "net.minecraft")
+                version = component["version"].toString();
+            else if (uid == "net.fabricmc.fabric-loader")
+                loader = "Fabric";
+            else if (uid == "net.neoforged")
+                loader = "NeoForge";
+            else if (uid == "net.minecraftforge")
+                loader = "Forge";
+            else if (uid == "org.quiltmc.quilt-loader")
+                loader = "Quilt";
+        }
+    }
+    int mods = 0;
+    if (auto* minecraft = dynamic_cast<MinecraftInstance*>(instance))
+        mods = QDir(FS::PathCombine(minecraft->gameRoot(), "mods")).entryList({ "*.jar" }, QDir::Files).size();
+    return loader + " · " + (mods ? QObject::tr("%1 mods").arg(mods) : version);
+}
+
+void MainWindow::setupHomeView()
+{
+    auto* home = new HomeView(view->selectionModel(), instanceSubtitle, ui->centralWidget);
+    ui->centralWidget->layout()->setContentsMargins(0, 0, 0, 0);
+    ui->centralWidget->layout()->addWidget(home);
+    view->hide();
+
+    // keep keyboard shortcuts working once the bars are hidden
+    for (auto* bar : findChildren<QToolBar*>()) {
+        addActions(bar->actions());
+        bar->hide();
+    }
+    for (auto* action : menuBar()->actions())
+        if (action->menu())
+            addActions(action->menu()->actions());
+    menuBar()->hide();
+    statusBar()->hide();
+
+    auto updatePlayer = [home] {
+        const auto account = APPLICATION->accounts()->defaultAccount();
+        home->setPlayerName(account ? account->profileName() : QString());
+    };
+    connect(APPLICATION->accounts(), &AccountList::defaultAccountChanged, home, updatePlayer);
+    connect(APPLICATION->accounts(), &AccountList::listChanged, home, updatePlayer);
+    connect(APPLICATION->accounts(), &AccountList::listActivityChanged, home, updatePlayer);
+    updatePlayer();
+
+    connect(home, &HomeView::addRequested, ui->actionAddInstance, &QAction::trigger);
+    connect(home, &HomeView::playRequested, ui->actionLaunchInstance, &QAction::trigger);
+    connect(home, &HomeView::menuRequested, this, [this](QPoint pos) {
+        QMenu menu(this);
+        menu.addActions(ui->instanceToolBar->actions());
+        menu.exec(pos);
+    });
+    connect(home, &HomeView::navRequested, this, [this](int item, QPoint pos) {
+        QAction* actions[] = { ui->actionViewCentralModsFolder, ui->actionManageAccounts, ui->actionMoreNews, ui->actionSettings };
+        if (item <= 4) {
+            actions[item - 1]->trigger();
+            return;
+        }
+        QMenu menu(this);
+        menu.addActions(menuBar()->actions());
+        menu.exec(pos);
+    });
+    home->setFocus();
+}
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -426,6 +509,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     // removing this looks stupid
     view->setFocus();
+    setupHomeView();
 
     retranslateUi();
 }
