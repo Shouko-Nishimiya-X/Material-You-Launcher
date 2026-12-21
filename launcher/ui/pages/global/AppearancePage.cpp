@@ -18,7 +18,14 @@
 
 #include "AppearancePage.h"
 
+#include <QFileDialog>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPushButton>
 #include <QScrollArea>
+
+#include "Application.h"
+#include "settings/SettingsObject.h"
 
 AppearancePage::AppearancePage(QWidget* parent) : QWidget(parent), m_widget(new AppearanceWidget(false, this))
 {
@@ -32,6 +39,21 @@ AppearancePage::AppearancePage(QWidget* parent) : QWidget(parent), m_widget(new 
     layout->addWidget(scrollArea);
 
     if (const auto widgetLayout = qobject_cast<QVBoxLayout*>(m_widget->layout())) {
+        auto* row = new QHBoxLayout;
+        auto* choose = new QPushButton(tr("Elegir foto…"), m_widget);
+        auto* remove = new QPushButton(tr("Quitar foto"), m_widget);
+        row->addWidget(new QLabel(tr("Foto de fondo del inicio"), m_widget));
+        row->addStretch();
+        row->addWidget(choose);
+        row->addWidget(remove);
+        widgetLayout->insertLayout(0, row);
+        connect(choose, &QPushButton::clicked, this, [this] {
+            const QString path = QFileDialog::getOpenFileName(this, tr("Elegir foto"), {}, tr("Imágenes (*.png *.jpg *.jpeg)"));
+            if (!path.isEmpty())
+                APPLICATION->settings()->set("HomeBackground", path);
+        });
+        connect(remove, &QPushButton::clicked, this, [] { APPLICATION->settings()->set("HomeBackground", QString()); });
+
         widgetLayout->addStretch();
     }
 }

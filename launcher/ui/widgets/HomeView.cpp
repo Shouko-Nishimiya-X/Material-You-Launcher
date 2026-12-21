@@ -150,6 +150,12 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     connect(model, &QAbstractItemModel::layoutChanged, this, [this] { refresh(); });
 }
 
+void HomeView::setBackground(const QString& path)
+{
+    m_photo = QPixmap(path);
+    update();
+}
+
 void HomeView::setPlayer(const QString& name, const QPixmap& face)
 {
     m_player = name;
@@ -290,6 +296,27 @@ void HomeView::paintEvent(QPaintEvent*)
     p.fillRect(rect(), kBg);
     p.scale(kScale, kScale);
     box(p, { 112, 16, viewW() - 128, viewH() - 32 }, 28, kPanel);
+    {
+        const QRect panel(112, 16, viewW() - 128, viewH() - 32);
+        QPainterPath clip;
+        clip.addRoundedRect(panel, 28, 28);
+        p.save();
+        p.setClipPath(clip);
+        if (!m_photo.isNull()) {
+            QRectF target(QPointF(), QSizeF(m_photo.size()).scaled(panel.size(), Qt::KeepAspectRatioByExpanding));
+            target.moveCenter(QRectF(panel).center());
+            p.drawPixmap(target, m_photo, m_photo.rect());
+            p.fillRect(panel, QColor(20, 18, 24, 140));  // keeps the text readable
+        }
+        const auto at = [&panel](double x, double y) { return QPointF(panel.x() + panel.width() * x, panel.y() + panel.height() * y); };
+        const double t = m_time;
+        blob(p, at(0.92, 0.12) + QPointF(30 * qSin(t * 0.5), 20 * qCos(t * 0.4)), 120, 8, QColor(208, 188, 255, 30), t, 0.25);
+        blob(p, at(0.62, 0.62) + QPointF(45 * qCos(t * 0.3), 30 * qSin(t * 0.45)), 90, 4, QColor(239, 184, 200, 28), t, -0.35);
+        blob(p, at(0.10, 0.85) + QPointF(25 * qSin(t * 0.6), 25 * qSin(t * 0.35)), 110, 9, QColor(79, 55, 139, 90), t, 0.3);
+        blob(p, at(0.38, 0.28) + QPointF(35 * qCos(t * 0.45), 22 * qCos(t * 0.6)), 56, 5, QColor(255, 255, 255, 14), t, -0.5);
+        blob(p, at(0.84, 0.70) + QPointF(28 * qSin(t * 0.35), 35 * qCos(t * 0.5)), 64, 10, QColor(208, 188, 255, 24), t, 0.45);
+        p.restore();
+    }
     const auto glow = [this](int id) { return m_glow.value(id); };
 
     box(p, { 24, 24, 64, 56 }, qRound(18 + 10 * glow(Add)), kContainer);
@@ -317,6 +344,20 @@ void HomeView::paintEvent(QPaintEvent*)
     }
 
     text(p, { 148, 42, 250, 48 }, tr("Tus instancias"), 34, kText, Qt::AlignLeft | Qt::AlignVCenter, true);
+    // bubble with floating shapes behind the filters
+    {
+        const QRect row = chipRect(0).united(chipRect(kChips.size() - 1)).adjusted(-22, -6, 22, 6);
+        const QPointF o = row.topLeft();
+        QPainterPath bubble;
+        bubble.addRoundedRect(row, 24, 24);
+        p.fillPath(bubble, QColor("#36343b"));
+        p.save();
+        p.setClipPath(bubble);
+        blob(p, o + QPointF(14 + 8 * qSin(m_time * 0.7), 10 + 6 * qCos(m_time * 0.9)), 24, 9, QColor(208, 188, 255, 120), m_time, 0.7);
+        blob(p, o + QPointF(row.width() * 0.5 + 40 * qSin(m_time * 0.4), 44 + 4 * qSin(m_time)), 22, 4, QColor(239, 184, 200, 110), m_time, -0.9);
+        blob(p, o + QPointF(row.width() - 16 + 8 * qCos(m_time * 0.6), 34 + 8 * qSin(m_time * 0.8)), 28, 8, QColor(255, 255, 255, 60), m_time, 0.5);
+        p.restore();
+    }
     for (int i = 0; i < kChips.size(); ++i) {
         const bool on = i == m_filter;
         box(p, chipRect(i), on ? 12 : 18, on ? kPrimary : (glow(Chip + i) > 0.5 ? kTonal : kCard));

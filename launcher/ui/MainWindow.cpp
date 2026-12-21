@@ -208,6 +208,11 @@ void MainWindow::setupHomeView()
     connect(APPLICATION->accounts(), &AccountList::listActivityChanged, home, updatePlayer);
     updatePlayer();
 
+    home->setBackground(APPLICATION->settings()->get("HomeBackground").toString());
+    connect(APPLICATION->settings(), &SettingsObject::SettingChanged, home, [home](const Setting& setting, const QVariant& value) {
+        if (setting.id() == "HomeBackground")
+            home->setBackground(value.toString());
+    });
     connect(home, &HomeView::addRequested, ui->actionAddInstance, &QAction::trigger);
     connect(home, &HomeView::playRequested, ui->actionLaunchInstance, &QAction::trigger);
     connect(home, &HomeView::menuRequested, this, [this](QPoint pos) {

@@ -18,6 +18,8 @@ class HomeView : public QWidget {
     HomeView(QItemSelectionModel* selection, std::function<QString(const QModelIndex&)> subtitle, QWidget* parent = nullptr);
     void setPlayer(const QString& name, const QPixmap& face);
     void refresh();
+    /** Photo drawn behind the floating shapes; empty removes it. */
+    void setBackground(const QString& path);
 
    signals:
     void addRequested();
@@ -40,7 +42,8 @@ class HomeView : public QWidget {
     QList<QPersistentModelIndex> visibleItems() const;
     QRect cardRect(int i) const;
     QRect gridRect() const { return { 148, 164, viewW() - 180, viewH() - 280 }; }
-    QRect chipRect(int i) const { return { 148 + i * 104, 108, 92, 36 }; }
+    // four chips, 404 px in total, centred on the main panel
+    QRect chipRect(int i) const { return { viewW() / 2 + 48 - 202 + i * 104, 114, 92, 36 }; }
     QRect navRect(int i) const { return { 8, 100 + i * 80, 96, 72 }; }
     QRect playRect() const { return { viewW() - 250, viewH() - 109, 200, 70 }; }
     QRect accountRect() const { return { 410, 30, 240, 72 }; }
@@ -62,6 +65,7 @@ class HomeView : public QWidget {
     QString m_status;
     QString m_player;
     QPixmap m_face;
+    QPixmap m_photo;
     int m_filter = 0;
     int m_scroll = 0;
     int m_scrollTarget = 0;

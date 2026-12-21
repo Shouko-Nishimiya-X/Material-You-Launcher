@@ -703,6 +703,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("IconTheme", QString("fluent_dark"));
         m_settings->registerSetting("ApplicationTheme", QString("m3-expressive"));
         m_settings->registerSetting("BackgroundCat", QString("typescript"));
+        m_settings->registerSetting("HomeBackground", QString());
         m_settings->registerSetting("Snow", false);
 
         // Remembered state
