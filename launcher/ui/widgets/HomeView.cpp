@@ -20,18 +20,80 @@ const QColor kBg("#141218"), kPanel("#1d1b20"), kCard("#2b2930"), kTonal("#4a445
 const QStringList kChips{ "Todas", "Fabric", "Forge", "Vanilla" };
 const QStringList kNav{ "Inicio", "Mods", "Cuentas", "Noticias", "Ajustes", "Más" };
 constexpr int kW = 254, kH = 224, kGap = 20;
+// The layout is designed in logical pixels and drawn at this scale
+constexpr double kScale = 0.8;
+enum Hit { Add = 0, Nav = 10, Chip = 20, Play = 30, Account = 31, CardMenu = 32, Card = 100 };
 
-void blob(QPainter& p, QPointF c, double radius, int lobes, const QColor& color)
+QRect scaled(const QRect& r)
 {
+    return { qRound(r.x() * kScale), qRound(r.y() * kScale), qRound(r.width() * kScale), qRound(r.height() * kScale) };
+}
+
+// Rotating shape that slowly morphs between two lobe counts
+void blob(QPainter& p, QPointF c, double radius, int lobes, const QColor& color, double time = 0, double speed = 0)
+{
+    const double t = speed == 0 ? 0 : 0.5 - 0.5 * qCos(time * 1.3 + lobes);
+    const double spin = time * speed;
+    const int other = lobes > 6 ? lobes - 4 : lobes + 4;
     QPolygonF poly;
     for (int i = 0; i < 120; ++i) {
         const double a = 2 * M_PI * i / 120;
-        const double r = radius * (1 + 0.12 * qCos(lobes * a)) / 1.12;
-        poly << c + QPointF(r * qCos(a), r * qSin(a));
+        const double r = radius * (1 + 0.12 * ((1 - t) * qCos(lobes * a) + t * qCos(other * a))) / 1.12;
+        poly << c + QPointF(r * qCos(a + spin), r * qSin(a + spin));
     }
     p.setPen(Qt::NoPen);
     p.setBrush(color);
     p.drawPolygon(poly);
+}
+
+// Navigation icons on a 24x24 grid: home, mods, accounts, news, settings, more
+void icon(QPainter& p, int kind, QPointF c, const QColor& color)
+{
+    QPainterPath path;
+    path.setFillRule(Qt::WindingFill);
+    switch (kind) {
+        case 0:
+            path.addPolygon(QPolygonF({ { -10, -1 }, { 0, -10 }, { 10, -1 }, { 7, -1 }, { 7, 9 }, { 2, 9 }, { 2, 3 }, { -2, 3 },
+                                        { -2, 9 }, { -7, 9 }, { -7, -1 } }));
+            break;
+        case 1: {  // puzzle piece
+            path.addRoundedRect(QRectF(-9, -5, 14, 14), 2, 2);
+            path.addEllipse(QPointF(-2, -6), 3.5, 3.5);
+            path.addEllipse(QPointF(6, 2), 3.5, 3.5);
+            break;
+        }
+        case 2:
+            path.addEllipse(QPointF(0, -5), 4.5, 4.5);
+            path.moveTo(-9, 9);
+            path.cubicTo(-9, -1, 9, -1, 9, 9);
+            path.closeSubpath();
+            break;
+        case 3:  // newspaper, lines are cut out
+            path.setFillRule(Qt::OddEvenFill);
+            path.addRoundedRect(QRectF(-10, -8, 20, 16), 2, 2);
+            path.addRect(-7, -5, 14, 3);
+            path.addRect(-7, 0, 6, 5);
+            path.addRect(1, 0, 6, 1.6);
+            path.addRect(1, 3.4, 6, 1.6);
+            break;
+        case 4: {  // gear
+            QPolygonF teeth;
+            for (int i = 0; i < 32; ++i) {
+                const double a = 2 * M_PI * (i - 0.5) / 32;
+                const double r = (i % 4 < 2) ? 10.5 : 7.5;
+                teeth << QPointF(r * qCos(a), r * qSin(a));
+            }
+            path.setFillRule(Qt::OddEvenFill);
+            path.addPolygon(teeth);
+            path.closeSubpath();
+            path.addEllipse(QPointF(0, 0), 3.5, 3.5);
+            break;
+        }
+        default:
+            for (int x : { -7, 0, 7 })
+                path.addEllipse(QPointF(x, 0), 2.6, 2.6);
+    }
+    p.fillPath(path.translated(c), color);
 }
 
 void box(QPainter& p, const QRect& r, int radius, const QColor& color)
@@ -57,7 +119,12 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     , m_indicator(new LoadingIndicator(this))
     , m_bar(new WavyProgressBar(this))
 {
-    setMinimumSize(940, 520);
+    setMinimumSize(qRound(940 * kScale), qRound(520 * kScale));
+    setMouseTracking(true);
+    m_clock.start();
+    auto* frame = new QTimer(this);
+    connect(frame, &QTimer::timeout, this, &HomeView::animate);
+    frame->start(30);
     m_indicator->hide();
     m_bar->setTextVisible(false);
     m_bar->setValue(0);
@@ -66,9 +133,10 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     poll->start(150);
     setFocusPolicy(Qt::StrongFocus);
     m_search->setPlaceholderText(tr("Buscar instancias…"));
-    m_search->setStyleSheet("background:#36343b;color:#e6e0e9;border:none;border-radius:24px;padding:0 24px;");
+    m_search->setStyleSheet("background:#36343b;color:#e6e0e9;border:none;border-radius:19px;padding:0 18px;");
     connect(m_search, &QLineEdit::textChanged, this, [this] {
-        m_scroll = 0;
+        m_scroll = m_scrollTarget = 0;
+        m_enter = 0;
         update();
     });
     connect(m_selection, &QItemSelectionModel::currentChanged, this, [this] { update(); });
@@ -136,6 +204,56 @@ QList<QPersistentModelIndex> HomeView::visibleItems() const
     return out;
 }
 
+int HomeView::viewW() const
+{
+    return qRound(width() / kScale);
+}
+
+int HomeView::viewH() const
+{
+    return qRound(height() / kScale);
+}
+
+void HomeView::animate()
+{
+    if (!isVisible() || window()->isMinimized())
+        return;
+    // decorative motion pauses in the background to save CPU
+    if (window()->isActiveWindow())
+        m_time = m_clock.elapsed() / 1000.0;
+    if (m_hover >= 0 && !m_glow.contains(m_hover))
+        m_glow.insert(m_hover, 0);
+    for (auto it = m_glow.begin(); it != m_glow.end(); ++it)
+        it.value() += ((it.key() == m_hover ? 1.0 : 0.0) - it.value()) * 0.25;
+    m_press += ((m_pressed == Play ? 1.0 : 0.0) - m_press) * 0.35;
+    m_enter += (1.0 - m_enter) * 0.16;
+    const int delta = m_scrollTarget - m_scroll;
+    m_scroll += qAbs(delta) < 4 ? delta : delta / 4;
+    update();
+}
+
+int HomeView::hitTest(const QPoint& p) const
+{
+    const int card = cardAt(p);
+    if (card >= 0) {
+        const bool selected = visibleItems()[card] == m_selection->currentIndex();
+        return selected && menuRect(cardRect(card)).contains(p) ? int(CardMenu) : Card + card;
+    }
+    if (QRect(24, 24, 64, 56).contains(p))
+        return Add;
+    if (playRect().contains(p))
+        return Play;
+    if (accountRect().contains(p))
+        return Account;
+    for (int i = 0; i < kNav.size(); ++i)
+        if (navRect(i).contains(p))
+            return Nav + i;
+    for (int i = 0; i < kChips.size(); ++i)
+        if (chipRect(i).contains(p))
+            return Chip + i;
+    return -1;
+}
+
 QRect HomeView::cardRect(int i) const
 {
     const int columns = qMax(1, (gridRect().width() + kGap) / (kW + kGap));
@@ -155,11 +273,11 @@ int HomeView::cardAt(const QPoint& p) const
 
 void HomeView::resizeEvent(QResizeEvent*)
 {
-    m_search->setGeometry(qMax(670, width() - 410), 42, qMin(360, width() - 700), 48);
+    m_search->setGeometry(scaled({ qMax(670, viewW() - 410), 42, qMin(360, viewW() - 700), 48 }));
     const QRect d = downloadRect();
-    m_indicator->setGeometry(d.x() + 16, d.y() + 12, 48, 48);
-    m_bar->setGeometry(d.x() + 78, d.y() + 42, d.width() - 100, 18);
-    m_scroll = 0;
+    m_indicator->setGeometry(scaled({ d.x() + 16, d.y() + 12, 48, 48 }));
+    m_bar->setGeometry(scaled({ d.x() + 78, d.y() + 42, d.width() - 100, 18 }));
+    m_scroll = m_scrollTarget = 0;
 }
 
 void HomeView::paintEvent(QPaintEvent*)
@@ -167,23 +285,34 @@ void HomeView::paintEvent(QPaintEvent*)
     QPainter p(this);
     p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
     p.fillRect(rect(), kBg);
-    box(p, { 112, 16, width() - 128, height() - 32 }, 28, kPanel);
+    p.scale(kScale, kScale);
+    box(p, { 112, 16, viewW() - 128, viewH() - 32 }, 28, kPanel);
+    const auto glow = [this](int id) { return m_glow.value(id); };
 
-    box(p, { 24, 24, 64, 56 }, 18, kContainer);
-    text(p, { 24, 20, 64, 56 }, "+", 34, kText);
-    const int lobes[] = { 4, 9, 8, 5, 10, 3 };
+    box(p, { 24, 24, 64, 56 }, qRound(18 + 10 * glow(Add)), kContainer);
+    p.save();
+    p.translate(56, 52);
+    p.rotate(90 * glow(Add));
+    box(p, { -11, -2, 22, 4 }, 2, kText);
+    box(p, { -2, -11, 4, 22 }, 2, kText);
+    p.restore();
     for (int i = 0; i < kNav.size(); ++i) {
         const QRect r = navRect(i);
-        if (i == 0)
-            box(p, { r.x() + 16, r.y() + 4, 64, 36 }, 18, kTonal);
-        blob(p, { r.x() + 48.0, r.y() + 22.0 }, 11, lobes[i], i == 0 ? kText : kMuted);
+        const double g = i == 0 ? 1.0 : glow(Nav + i);
+        if (g > 0.02) {
+            QColor pill = kTonal;
+            pill.setAlphaF(qMin(1.0, g));
+            const int w = qRound(36 + 28 * g);
+            box(p, { r.center().x() - w / 2, r.y() + 4, w, 36 }, 18, pill);
+        }
+        icon(p, i, { r.x() + 48.0, r.y() + 22.0 }, g > 0.5 ? kText : kMuted);
         text(p, { r.x(), r.y() + 46, r.width(), 20 }, kNav[i], 13, kText, Qt::AlignCenter, i == 0);
     }
 
     text(p, { 148, 42, 250, 48 }, tr("Tus instancias"), 34, kText, Qt::AlignLeft | Qt::AlignVCenter, true);
     for (int i = 0; i < kChips.size(); ++i) {
         const bool on = i == m_filter;
-        box(p, chipRect(i), on ? 12 : 18, on ? kPrimary : kCard);
+        box(p, chipRect(i), on ? 12 : 18, on ? kPrimary : (glow(Chip + i) > 0.5 ? kTonal : kCard));
         text(p, chipRect(i), kChips[i], 14, on ? kOnPrimary : kMuted);
     }
 
@@ -198,12 +327,24 @@ void HomeView::paintEvent(QPaintEvent*)
             continue;
         const auto& index = items[i];
         const bool selected = index == m_selection->currentIndex();
-        box(p, r, selected ? 44 : 24, selected ? kContainer : kCard);
+        const double g = glow(Card + i);
+        p.save();
+        p.setOpacity(m_enter);
+        p.translate(0, (1 - m_enter) * 24 - 5 * g);
+        box(p, r, selected ? 44 : qRound(24 + 12 * g), selected ? kContainer : kCard);
         const QPoint center(r.center().x(), r.y() + 88);
-        blob(p, center, 58, shapes[i % 5], colors[i % 5]);
+        blob(p, center, 58 + 6 * g, shapes[i % 5], colors[i % 5], m_time, selected ? 0.7 : 0.25);
         index.data(Qt::DecorationRole).value<QIcon>().paint(&p, QRect(center - QPoint(32, 32), QSize(64, 64)));
         text(p, { r.x() + 12, r.y() + 162, r.width() - 24, 26 }, index.data().toString(), 19, kText, Qt::AlignCenter, true);
         text(p, { r.x() + 12, r.y() + 192, r.width() - 24, 20 }, m_cache.value(index), 13, kMuted);
+        if (selected) {
+            const QRect menu = menuRect(r);
+            box(p, menu, 18, m_hover == CardMenu ? kTonal : kContainer);
+            p.translate(menu.center());
+            p.rotate(90);
+            icon(p, 5, { 0, 0 }, kText);
+        }
+        p.restore();
     }
     p.restore();
     if (items.isEmpty())
@@ -211,7 +352,7 @@ void HomeView::paintEvent(QPaintEvent*)
 
     const QRect a = accountRect();
     box(p, a, 36, kCard);
-    blob(p, { a.x() + 40.0, a.y() + 36.0 }, 24, 9, kPrimary);
+    blob(p, { a.x() + 40.0, a.y() + 36.0 }, 24 + 3 * glow(Account), 9, kPrimary, m_time, 0.4);
     text(p, { a.x() + 16, a.y() + 12, 48, 48 }, m_player.left(1).toUpper(), 20, kOnPrimary, Qt::AlignCenter, true);
     text(p, { a.x() + 78, a.y() + 14, 146, 24 }, m_player.isEmpty() ? tr("Sin cuenta") : m_player, 18, kText,
          Qt::AlignLeft | Qt::AlignVCenter, true);
@@ -225,49 +366,89 @@ void HomeView::paintEvent(QPaintEvent*)
 
     const QRect play = playRect();
     const bool ready = m_selection->currentIndex().isValid();
-    box(p, play, 30, ready ? kPrimary : kCard);
-    const QColor ink = ready ? kOnPrimary : kMuted;
+    const double g = ready ? glow(Play) : 0;
+    const double zoom = 1 + 0.03 * g - 0.06 * m_press;
+    p.translate(play.center());
+    p.scale(zoom, zoom);
+    p.translate(-play.center());
+
+    // the bubble stays put, the shapes float inside it
+    QPainterPath bubble;
+    bubble.addRoundedRect(play, 30, 30);
+    p.fillPath(bubble, ready ? kPrimary : kCard);
+    if (ready) {
+        p.save();
+        p.setClipPath(bubble);
+        const double t = m_time * (1 + g);
+        const QPointF o = play.topLeft();
+        blob(p, o + QPointF(215 + 14 * qSin(t * 0.8), 20 + 10 * qCos(t * 0.6)), 46, 8, QColor(255, 255, 255, 95), m_time, 0.6);
+        blob(p, o + QPointF(170 + 18 * qCos(t * 0.5), 86 + 6 * qSin(t)), 30, 4, QColor(239, 184, 200, 190), m_time, -0.9);
+        blob(p, o + QPointF(22 + 8 * qSin(t * 0.7), 14 + 8 * qSin(t * 0.9)), 26, 5, QColor(79, 55, 139, 60), m_time, 0.8);
+        p.restore();
+    }
+    const QPointF badge(play.x() + 58, play.y() + 44);
+    blob(p, badge, 31 + 3 * g, 9, ready ? kOnPrimary : kTonal, m_time, ready ? 0.9 : 0);
     p.setPen(Qt::NoPen);
-    p.setBrush(ink);
-    p.drawPolygon(QPolygonF({ QPointF(play.x() + 50, play.y() + 26), QPointF(play.x() + 50, play.y() + 62),
-                              QPointF(play.x() + 80, play.y() + 44) }));
-    text(p, play.adjusted(70, 0, 0, 0), tr("Jugar"), 30, ink, Qt::AlignCenter, true);
+    p.setBrush(ready ? kPrimary : kMuted);
+    p.drawPolygon(QPolygonF({ badge + QPointF(-7, -11), badge + QPointF(-7, 11), badge + QPointF(12, 0) }));
+    text(p, play.adjusted(90, 0, -10, 0), tr("Jugar"), 30, ready ? kOnPrimary : kMuted, Qt::AlignCenter, true);
+}
+
+void HomeView::mouseMoveEvent(QMouseEvent* event)
+{
+    m_hover = hitTest((event->position() / kScale).toPoint());
+    setCursor(m_hover >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
+}
+
+void HomeView::leaveEvent(QEvent*)
+{
+    m_hover = m_pressed = -1;
 }
 
 void HomeView::mousePressEvent(QMouseEvent* event)
 {
     setFocus();
-    const QPoint pos = event->position().toPoint();
+    const QPoint pos = (event->position() / kScale).toPoint();
     const QPoint global = event->globalPosition().toPoint();
     const int card = cardAt(pos);
+    const int hit = hitTest(pos);
     if (card >= 0) {
         m_selection->setCurrentIndex(visibleItems()[card], QItemSelectionModel::ClearAndSelect);
-        if (event->button() == Qt::RightButton)
+        if (event->button() == Qt::RightButton || hit == CardMenu)
             emit menuRequested(global);
         return;
     }
-    if (event->button() != Qt::LeftButton)
+    if (event->button() == Qt::LeftButton)
+        m_pressed = hit;
+}
+
+// Buttons act on release, so the press animation is visible and dragging away cancels
+void HomeView::mouseReleaseEvent(QMouseEvent* event)
+{
+    const int hit = m_pressed;
+    m_pressed = -1;
+    if (event->button() != Qt::LeftButton || hit < 0 || hitTest((event->position() / kScale).toPoint()) != hit)
         return;
-    if (QRect(24, 24, 64, 56).contains(pos))
+    const QPoint global = event->globalPosition().toPoint();
+    if (hit == Add)
         emit addRequested();
-    else if (playRect().contains(pos) && m_selection->currentIndex().isValid())
+    else if (hit == Play && m_selection->currentIndex().isValid())
         emit playRequested();
-    else if (accountRect().contains(pos))
+    else if (hit == Account)
         emit navRequested(2, global);
-    for (int i = 1; i < kNav.size(); ++i)
-        if (navRect(i).contains(pos))
-            emit navRequested(i, global);
-    for (int i = 0; i < kChips.size(); ++i)
-        if (chipRect(i).contains(pos)) {
-            m_filter = i;
-            m_scroll = 0;
-            update();
-        }
+    else if (hit > Nav && hit < Nav + kNav.size())
+        emit navRequested(hit - Nav, global);
+    else if (hit >= Chip && hit < Chip + kChips.size()) {
+        m_filter = hit - Chip;
+        m_scroll = m_scrollTarget = 0;
+        m_enter = 0;
+        update();
+    }
 }
 
 void HomeView::mouseDoubleClickEvent(QMouseEvent* event)
 {
-    if (event->button() == Qt::LeftButton && cardAt(event->position().toPoint()) >= 0)
+    if (event->button() == Qt::LeftButton && cardAt((event->position() / kScale).toPoint()) >= 0)
         emit playRequested();
 }
 
@@ -275,8 +456,7 @@ void HomeView::wheelEvent(QWheelEvent* event)
 {
     const int count = visibleItems().size();
     const int bottom = count ? cardRect(count - 1).bottom() + m_scroll : 0;
-    m_scroll = qBound(0, m_scroll - event->angleDelta().y() / 2, qMax(0, bottom - gridRect().bottom()));
-    update();
+    m_scrollTarget = qBound(0, m_scrollTarget - event->angleDelta().y() / 2, qMax(0, bottom - gridRect().bottom()));
 }
 
 void HomeView::keyPressEvent(QKeyEvent* event)

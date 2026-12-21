@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QItemSelectionModel>
 #include <QWidget>
@@ -26,6 +27,9 @@ class HomeView : public QWidget {
 
    protected:
     void paintEvent(QPaintEvent*) override;
+    void mouseMoveEvent(QMouseEvent*) override;
+    void mouseReleaseEvent(QMouseEvent*) override;
+    void leaveEvent(QEvent*) override;
     void resizeEvent(QResizeEvent*) override;
     void mousePressEvent(QMouseEvent*) override;
     void mouseDoubleClickEvent(QMouseEvent*) override;
@@ -35,14 +39,19 @@ class HomeView : public QWidget {
    private:
     QList<QPersistentModelIndex> visibleItems() const;
     QRect cardRect(int i) const;
-    QRect gridRect() const { return { 148, 164, width() - 180, height() - 280 }; }
+    QRect gridRect() const { return { 148, 164, viewW() - 180, viewH() - 280 }; }
     QRect chipRect(int i) const { return { 148 + i * 104, 108, 92, 36 }; }
     QRect navRect(int i) const { return { 8, 100 + i * 80, 96, 72 }; }
-    QRect playRect() const { return { width() - 300, height() - 118, 250, 88 }; }
+    QRect playRect() const { return { viewW() - 300, viewH() - 118, 250, 88 }; }
     QRect accountRect() const { return { 410, 30, 240, 72 }; }
-    QRect downloadRect() const { return { 148, height() - 110, qMin(640, width() - 480), 72 }; }
+    QRect downloadRect() const { return { 148, viewH() - 110, qMin(640, viewW() - 480), 72 }; }
     void pollDownload();
     int cardAt(const QPoint& p) const;
+    int hitTest(const QPoint& p) const;
+    void animate();
+    int viewW() const;
+    int viewH() const;
+    QRect menuRect(const QRect& card) const { return { card.right() - 46, card.y() + 10, 36, 36 }; }
 
     QItemSelectionModel* m_selection;
     std::function<QString(const QModelIndex&)> m_subtitle;
@@ -54,4 +63,12 @@ class HomeView : public QWidget {
     QString m_player;
     int m_filter = 0;
     int m_scroll = 0;
+    int m_scrollTarget = 0;
+    int m_hover = -1;
+    int m_pressed = -1;
+    QHash<int, double> m_glow;  // eased hover amount per hit target
+    double m_press = 0;
+    double m_enter = 0;
+    double m_time = 0;
+    QElapsedTimer m_clock;
 };

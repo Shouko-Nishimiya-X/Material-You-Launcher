@@ -185,6 +185,7 @@ static QString instanceSubtitle(const QModelIndex& index)
 void MainWindow::setupHomeView()
 {
     auto* home = new HomeView(view->selectionModel(), instanceSubtitle, ui->centralWidget);
+    m_home = home;
     ui->centralWidget->layout()->setContentsMargins(0, 0, 0, 0);
     ui->centralWidget->layout()->addWidget(home);
     view->hide();
@@ -192,13 +193,11 @@ void MainWindow::setupHomeView()
     // keep keyboard shortcuts working once the bars are hidden
     for (auto* bar : findChildren<QToolBar*>()) {
         addActions(bar->actions());
-        bar->hide();
     }
     for (auto* action : menuBar()->actions())
         if (action->menu())
             addActions(action->menu()->actions());
-    menuBar()->hide();
-    statusBar()->hide();
+    hideClassicBars();
 
     auto updatePlayer = [home] {
         const auto account = APPLICATION->accounts()->defaultAccount();
@@ -227,6 +226,16 @@ void MainWindow::setupHomeView()
         menu.exec(pos);
     });
     home->setFocus();
+}
+
+void MainWindow::hideClassicBars()
+{
+    if (!m_home)
+        return;
+    for (auto* bar : findChildren<QToolBar*>())
+        bar->hide();
+    menuBar()->hide();
+    statusBar()->hide();
 }
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
@@ -679,6 +688,7 @@ void MainWindow::updateMainToolBar()
 {
     ui->menuBar->setVisible(APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
     ui->mainToolBar->setVisible(ui->menuBar->isNativeMenuBar() || !APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
+    hideClassicBars();
 }
 
 void MainWindow::updateLaunchButton()

@@ -222,6 +222,13 @@ class MainWindow : public QMainWindow {
 
    private:
     void setupHomeView();
+    class HomeView* m_home = nullptr;
+
+   public:
+    /** Hides the classic bars; call again after anything that may restore them. */
+    void hideClassicBars();
+
+   private:
 
     void retranslateUi();
 
