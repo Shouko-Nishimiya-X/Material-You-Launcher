@@ -42,7 +42,7 @@ class HomeView : public QWidget {
     QRect gridRect() const { return { 148, 164, viewW() - 180, viewH() - 280 }; }
     QRect chipRect(int i) const { return { 148 + i * 104, 108, 92, 36 }; }
     QRect navRect(int i) const { return { 8, 100 + i * 80, 96, 72 }; }
-    QRect playRect() const { return { viewW() - 300, viewH() - 118, 250, 88 }; }
+    QRect playRect() const { return { viewW() - 250, viewH() - 109, 200, 70 }; }
     QRect accountRect() const { return { 410, 30, 240, 72 }; }
     QRect downloadRect() const { return { 148, viewH() - 110, qMin(640, viewW() - 480), 72 }; }
     void pollDownload();
@@ -51,7 +51,7 @@ class HomeView : public QWidget {
     void animate();
     int viewW() const;
     int viewH() const;
-    QRect menuRect(const QRect& card) const { return { card.right() - 46, card.y() + 10, 36, 36 }; }
+    QRect menuRect(const QRect& card) const { return { card.right() - 38, card.y() + 8, 30, 30 }; }
 
     QItemSelectionModel* m_selection;
     std::function<QString(const QModelIndex&)> m_subtitle;

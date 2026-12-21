@@ -211,9 +211,9 @@ void MainWindow::setupHomeView()
     connect(home, &HomeView::addRequested, ui->actionAddInstance, &QAction::trigger);
     connect(home, &HomeView::playRequested, ui->actionLaunchInstance, &QAction::trigger);
     connect(home, &HomeView::menuRequested, this, [this](QPoint pos) {
-        QMenu menu(this);
-        menu.addActions(ui->instanceToolBar->actions());
-        menu.exec(pos);
+        // the bar's own actions() are button wrappers with no text; this builds the menu from the real actions
+        std::unique_ptr<QMenu> menu(ui->instanceToolBar->createContextMenu(this));
+        menu->exec(pos);
     });
     connect(home, &HomeView::navRequested, this, [this](int item, QPoint pos) {
         QAction* actions[] = { ui->actionViewCentralModsFolder, ui->actionManageAccounts, ui->actionMoreNews, ui->actionSettings };

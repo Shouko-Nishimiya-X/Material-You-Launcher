@@ -19,7 +19,9 @@ const QColor kBg("#141218"), kPanel("#1d1b20"), kCard("#2b2930"), kTonal("#4a445
     kOnPrimary("#381e72"), kText("#e6e0e9"), kMuted("#cac4d0");
 const QStringList kChips{ "Todas", "Fabric", "Forge", "Vanilla" };
 const QStringList kNav{ "Inicio", "Mods", "Cuentas", "Noticias", "Ajustes", "Más" };
-constexpr int kW = 254, kH = 224, kGap = 20;
+constexpr int kW = 181, kH = 161, kGap = 16;
+// cards are drawn on a 218x194 design and shrunk to fit kW x kH
+constexpr double kCardZoom = kW / 218.0;
 // The layout is designed in logical pixels and drawn at this scale
 constexpr double kScale = 0.8;
 enum Hit { Add = 0, Nav = 10, Chip = 20, Play = 30, Account = 31, CardMenu = 32, Card = 100 };
@@ -299,14 +301,18 @@ void HomeView::paintEvent(QPaintEvent*)
     p.restore();
     for (int i = 0; i < kNav.size(); ++i) {
         const QRect r = navRect(i);
-        const double g = i == 0 ? 1.0 : glow(Nav + i);
-        if (g > 0.02) {
-            QColor pill = kTonal;
-            pill.setAlphaF(qMin(1.0, g));
-            const int w = qRound(36 + 28 * g);
-            box(p, { r.center().x() - w / 2, r.y() + 4, w, 36 }, 18, pill);
-        }
-        icon(p, i, { r.x() + 48.0, r.y() + 22.0 }, g > 0.5 ? kText : kMuted);
+        // every item sits on its own rotating shape; hover grows and speeds it up
+        const QPointF c(r.x() + 48.0, r.y() + 22.0);
+        const int lobes[] = { 9, 4, 8, 5, 10, 6 };
+        const bool current = i == 0;
+        const double h = glow(Nav + i);
+        blob(p, c, 21 + 3 * h, lobes[i], current ? kPrimary : (h > 0.5 ? kContainer : kTonal), m_time,
+             (i % 2 ? -1 : 1) * (current ? 0.8 : 0.35 + 0.6 * h));
+        p.save();
+        p.translate(c);
+        p.scale(1 + 0.15 * h, 1 + 0.15 * h);
+        icon(p, i, { 0, 0 }, current ? kOnPrimary : kText);
+        p.restore();
         text(p, { r.x(), r.y() + 46, r.width(), 20 }, kNav[i], 13, kText, Qt::AlignCenter, i == 0);
     }
 
@@ -332,14 +338,28 @@ void HomeView::paintEvent(QPaintEvent*)
         p.save();
         p.setOpacity(m_enter);
         p.translate(0, (1 - m_enter) * 24 - 5 * g);
-        box(p, r, selected ? 44 : qRound(24 + 12 * g), selected ? kContainer : kCard);
-        const QPoint center(r.center().x(), r.y() + 88);
-        blob(p, center, 58 + 6 * g, shapes[i % 5], colors[i % 5], m_time, selected ? 0.7 : 0.25);
-        index.data(Qt::DecorationRole).value<QIcon>().paint(&p, QRect(center - QPoint(32, 32), QSize(64, 64)));
-        text(p, { r.x() + 12, r.y() + 162, r.width() - 24, 26 }, index.data().toString(), 19, kText, Qt::AlignCenter, true);
-        text(p, { r.x() + 12, r.y() + 192, r.width() - 24, 20 }, m_cache.value(index), 13, kMuted);
+        p.translate(r.topLeft());
+        p.scale(kCardZoom, kCardZoom);
+        const QRect d(0, 0, 218, 194);
+        box(p, d, selected ? 44 : qRound(24 + 12 * g), selected ? kContainer : kCard);
+        // same floating shapes as the play button, clipped to the card
+        QPainterPath clip;
+        clip.addRoundedRect(d, selected ? 44 : 24, selected ? 44 : 24);
+        p.save();
+        p.setClipPath(clip, Qt::IntersectClip);
+        const double t = m_time * (1 + g) + i * 1.7;
+        const QPointF o = d.topLeft();
+        blob(p, o + QPointF(188 + 10 * qSin(t * 0.8), 34 + 8 * qCos(t * 0.6)), 36, 8, QColor(255, 255, 255, selected ? 45 : 18), m_time, 0.6);
+        blob(p, o + QPointF(198 + 8 * qCos(t * 0.5), 194 + 5 * qSin(t)), 26, 4, QColor(239, 184, 200, selected ? 90 : 45), m_time, -0.9);
+        blob(p, o + QPointF(20 + 7 * qSin(t * 0.7), 24 + 7 * qSin(t * 0.9)), 24, 5, QColor(208, 188, 255, selected ? 70 : 35), m_time, 0.8);
+        p.restore();
+        const QPoint center(d.center().x(), d.y() + 74);
+        blob(p, center, 48 + 5 * g, shapes[i % 5], colors[i % 5], m_time, selected ? 0.7 : 0.25);
+        index.data(Qt::DecorationRole).value<QIcon>().paint(&p, QRect(center - QPoint(27, 27), QSize(54, 54)));
+        text(p, { d.x() + 12, d.y() + 136, d.width() - 24, 26 }, index.data().toString(), 20, kText, Qt::AlignCenter, true);
+        text(p, { d.x() + 12, d.y() + 164, d.width() - 24, 20 }, m_cache.value(index), 15, kMuted);
         if (selected) {
-            const QRect menu = menuRect(r);
+            const QRect menu = QRect(d.right() - 46, 10, 36, 36);
             box(p, menu, 18, m_hover == CardMenu ? kTonal : kContainer);
             p.translate(menu.center());
             p.rotate(90);
@@ -377,7 +397,10 @@ void HomeView::paintEvent(QPaintEvent*)
     text(p, { d.x() + 78, d.y() + 12, d.width() - 100, 24 }, m_status.isEmpty() ? tr("Sin descargas activas") : m_status, 15, kText,
          Qt::AlignLeft | Qt::AlignVCenter);
 
-    const QRect play = playRect();
+    // drawn on a 250x88 design and shrunk to playRect()
+    p.translate(playRect().topLeft());
+    p.scale(playRect().width() / 250.0, playRect().width() / 250.0);
+    const QRect play(0, 0, 250, 88);
     const bool ready = m_selection->currentIndex().isValid();
     const double g = ready ? glow(Play) : 0;
     const double zoom = 1 + 0.03 * g - 0.06 * m_press;
