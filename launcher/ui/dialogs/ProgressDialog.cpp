@@ -112,7 +112,7 @@ void ProgressDialog::updateSize(bool recenterParent)
     QSize lastSize = this->size();
     QPoint lastPos = this->pos();
     int minHeight = ui->globalStatusDetailsLabel->minimumSize().height() + (ui->verticalLayout->spacing() * 2);
-    minHeight += ui->globalProgressBar->minimumSize().height() + ui->verticalLayout->spacing();
+    minHeight += ui->loadingIndicator->sizeHint().height() - 15 + ui->globalProgressBar->minimumSize().height() + ui->verticalLayout->spacing();
     if (!ui->taskProgressScrollArea->isHidden())
         minHeight += ui->taskProgressScrollArea->minimumSizeHint().height() + ui->verticalLayout->spacing();
     if (ui->skipButton->isVisible())

@@ -669,6 +669,10 @@ set(PRISMUPDATER_SOURCES
     ui/dialogs/ProgressDialog.h
     ui/widgets/SubTaskProgressBar.h
     ui/widgets/SubTaskProgressBar.cpp
+    ui/widgets/LoadingIndicator.h
+    ui/widgets/LoadingIndicator.cpp
+    ui/widgets/WavyProgressBar.h
+    ui/widgets/WavyProgressBar.cpp
 )
 
 set(DISCORD_SOURCES
@@ -893,6 +897,8 @@ SET(LAUNCHER_SOURCES
     # GUI - themes
     ui/themes/FusionTheme.cpp
     ui/themes/FusionTheme.h
+    ui/themes/ExpressiveTheme.cpp
+    ui/themes/ExpressiveTheme.h
     ui/themes/FreesmTheme.cpp
     ui/themes/FreesmTheme.h
     ui/themes/GruvboxTheme.cpp
@@ -1189,6 +1195,10 @@ SET(LAUNCHER_SOURCES
     ui/widgets/ProjectItem.cpp
     ui/widgets/SubTaskProgressBar.h
     ui/widgets/SubTaskProgressBar.cpp
+    ui/widgets/LoadingIndicator.h
+    ui/widgets/LoadingIndicator.cpp
+    ui/widgets/WavyProgressBar.h
+    ui/widgets/WavyProgressBar.cpp
     ui/widgets/VersionListView.cpp
     ui/widgets/VersionListView.h
     ui/widgets/VersionSelectWidget.cpp

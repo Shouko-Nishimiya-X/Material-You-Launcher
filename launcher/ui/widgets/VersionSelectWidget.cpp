@@ -1,5 +1,6 @@
 #include "VersionSelectWidget.h"
 
+#include "ui/widgets/WavyProgressBar.h"
 #include <QApplication>
 #include <QEvent>
 #include <QHeaderView>
@@ -47,7 +48,7 @@ VersionSelectWidget::VersionSelectWidget(QWidget* parent) : QWidget(parent)
     });
     search->installEventFilter(this);
 
-    sneakyProgressBar = new QProgressBar(this);
+    sneakyProgressBar = new WavyProgressBar(this);
     sneakyProgressBar->setObjectName(QStringLiteral("sneakyProgressBar"));
     sneakyProgressBar->setFormat(QStringLiteral("%p%"));
     verticalLayout->addWidget(sneakyProgressBar);

@@ -79,7 +79,7 @@
     </layout>
    </item>
    <item>
-    <widget class="QProgressBar" name="progressBar">
+    <widget class="WavyProgressBar" name="progressBar">
      <property name="font">
       <font>
        <pointsize>8</pointsize>
@@ -95,6 +95,9 @@
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget><class>WavyProgressBar</class><extends>QProgressBar</extends><header>ui/widgets/WavyProgressBar.h</header></customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

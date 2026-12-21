@@ -5,11 +5,16 @@
 #include <QProgressBar>
 #include <QVBoxLayout>
 
+#include "LoadingIndicator.h"
+#include "WavyProgressBar.h"
 #include "tasks/Task.h"
 
 ProgressWidget::ProgressWidget(QWidget* parent, bool show_label) : QWidget(parent)
 {
     auto* layout = new QVBoxLayout(this);
+
+    m_indicator = new LoadingIndicator(this);
+    layout->addWidget(m_indicator, 0, Qt::AlignHCenter);
 
     if (show_label) {
         m_label = new QLabel(this);
@@ -17,7 +22,7 @@ ProgressWidget::ProgressWidget(QWidget* parent, bool show_label) : QWidget(paren
         layout->addWidget(m_label);
     }
 
-    m_bar = new QProgressBar(this);
+    m_bar = new WavyProgressBar(this);
     m_bar->setMinimum(0);
     m_bar->setMaximum(100);
     layout->addWidget(m_bar);
@@ -47,6 +52,7 @@ void ProgressWidget::watch(Task* task)
         disconnect(m_task, nullptr, this, nullptr);
 
     m_task = task;
+    m_indicator->setVisible(true);
 
     connect(m_task, &Task::finished, this, &ProgressWidget::handleTaskFinish);
     connect(m_task, &Task::status, this, &ProgressWidget::handleTaskStatus);
@@ -78,6 +84,7 @@ void ProgressWidget::hide()
 
 void ProgressWidget::handleTaskFinish()
 {
+    m_indicator->setVisible(false);
     if (!m_task->wasSuccessful() && m_label)
         m_label->setText(m_task->failReason());
 

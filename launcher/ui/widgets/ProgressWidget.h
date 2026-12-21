@@ -7,6 +7,7 @@
 
 class Task;
 class QProgressBar;
+class LoadingIndicator;
 class QLabel;
 
 class ProgressWidget : public QWidget {
@@ -47,6 +48,7 @@ class ProgressWidget : public QWidget {
    private:
     QLabel* m_label = nullptr;
     QProgressBar* m_bar = nullptr;
+    LoadingIndicator* m_indicator = nullptr;
     Task* m_task = nullptr;
 
     bool m_hide_if_inactive = false;
