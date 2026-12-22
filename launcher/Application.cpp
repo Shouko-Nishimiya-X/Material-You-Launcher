@@ -101,6 +101,10 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QFileOpenEvent>
+#include <QGuiApplication>
+#include <QScreen>
+#include <QRect>
+#include <QSize>
 #include <QIcon>
 #include <QLibraryInfo>
 #include <QList>
@@ -1778,8 +1782,23 @@ MainWindow* Application::showMainWindow(bool minimized)
         m_mainWindow->activateWindow();
     } else {
         m_mainWindow = new MainWindow();
+
+        QScreen* targetScreen = m_mainWindow->screen() ? m_mainWindow->screen() : QGuiApplication::primaryScreen();
+        const QRect available = targetScreen ? targetScreen->availableGeometry() : QRect(0, 0, 1280, 800);
+        const int minimumWidth = qMax(480, qMin(820, available.width() - 48));
+        const int minimumHeight = qMax(420, qMin(560, available.height() - 48));
+        m_mainWindow->setMinimumSize(minimumWidth, minimumHeight);
+
         m_mainWindow->restoreState(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowState").toString().toUtf8()));
-        m_mainWindow->restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowGeometry").toString().toUtf8()));
+        const QByteArray savedGeometry =
+            QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowGeometry").toString().toUtf8());
+        if (savedGeometry.isEmpty() || !m_mainWindow->restoreGeometry(savedGeometry)) {
+            // First launch (or invalid saved geometry): use a compact centered layout.
+            const QSize initialSize(qMax(minimumWidth, qMin(960, available.width() - 64)),
+                                    qMax(minimumHeight, qMin(680, available.height() - 64)));
+            m_mainWindow->resize(initialSize);
+            m_mainWindow->move(available.center() - QPoint(initialSize.width() / 2, initialSize.height() / 2));
+        }
         m_mainWindow->hideClassicBars();
 
         if (minimized) {
