@@ -8,6 +8,15 @@ on:
   merge_group:
     types: [ checks_requested ]
   pull_request:
+  push:
+    branches:
+      - develop
+    paths:
+      - "launcher/**"
+      - "program_info/win_install.nsi.in"
+      - "CMakeLists.txt"
+      - "cmake/**"
+      - ".github/workflows/build.yml"
   workflow_call:
     inputs:
       build-type:
