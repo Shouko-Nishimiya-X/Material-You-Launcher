@@ -409,8 +409,6 @@ void HomeView::paintEvent(QPaintEvent*)
     }
     // The selected filter slides between chips while its silhouette smoothly
     // changes from a soft capsule into a slightly squarer expressive shape.
-    const QRectF from = chipRect(0);
-    const QRectF to = chipRect(kChipCount - 1);
     const int left = qBound(0, int(qFloor(m_filterPosition)), kChipCount - 1);
     const int right = qMin(left + 1, kChipCount - 1);
     const double blend = m_filterPosition - left;
