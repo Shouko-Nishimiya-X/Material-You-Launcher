@@ -21,7 +21,6 @@ NewsDialog::NewsDialog(QList<NewsEntryPtr> entries, QWidget* parent) : QDialog(p
         m_entries.insert(item->text(), entry);
     }
 
-    connect(ui->articleListWidget, &QListWidget::currentTextChanged, this, &NewsDialog::selectedArticleChanged);
     connect(ui->toggleListButton, &QPushButton::clicked, this, &NewsDialog::toggleArticleList);
 
     m_article_list_hidden = ui->articleListWidget->isHidden();
@@ -35,6 +34,9 @@ NewsDialog::NewsDialog(QList<NewsEntryPtr> entries, QWidget* parent) : QDialog(p
         ui->currentArticleContentBrowser->setText(tr("There are currently no news articles to display."));
         ui->toggleListButton->setEnabled(false);
     }
+
+    // Connect after the initial article has been displayed to avoid loading it twice.
+    connect(ui->articleListWidget, &QListWidget::currentTextChanged, this, &NewsDialog::selectedArticleChanged);
 
     connect(this, &QDialog::finished, this,
             [this] { APPLICATION->settings()->set("NewsGeometry", QString::fromUtf8(saveGeometry().toBase64())); });
