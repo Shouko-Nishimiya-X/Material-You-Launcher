@@ -250,7 +250,7 @@ void MainWindow::setupHomeView()
     // The classic instance list is hidden by the Material home screen, so mirror both effects here.
     connect(APPLICATION, &Application::currentCatChanged, home, [home](int) { home->reloadCatPack(); });
     connect(APPLICATION, &Application::currentSnowChanged, home, [home](bool visible) { home->setSnowEnabled(visible); });
-    connect(settings, &SettingsObject::SettingChanged, home, [home, settings](const Setting& setting, const QVariant& value) {
+    connect(settings, &SettingsObject::SettingChanged, home, [home](const Setting& setting, const QVariant& value) {
         const QString id = setting.id();
         if (id == "HomeBackground") {
             home->setBackground(value.toString());
