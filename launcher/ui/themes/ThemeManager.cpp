@@ -137,6 +137,8 @@ void ThemeManager::initializeIcons()
         if (!theme.load()) {
             continue;
         }
+        if (theme.name().startsWith("Simple (", Qt::CaseInsensitive))
+            continue;
 
         addIconTheme(std::move(theme));
         themeDebugLog() << "Loaded Custom Icon Theme from" << dir.path();
