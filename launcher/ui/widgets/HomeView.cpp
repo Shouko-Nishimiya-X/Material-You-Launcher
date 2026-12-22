@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "HomeView.h"
+#include "Application.h"
+#include "settings/SettingsObject.h"
 #include "LoadingIndicator.h"
 #include "ui/themes/Monet.h"
 #include "WavyProgressBar.h"
@@ -20,8 +22,15 @@ QColor kBg("#141218"), kPanel("#1d1b20"), kCard("#2b2930"), kTonal("#4a4458"), k
     kOnPrimary("#381e72"), kText("#e6e0e9"), kMuted("#cac4d0");
 constexpr int kChipCount = 4;
 constexpr int kNavCount = 6;
-const QStringList chipLabels() { return { QCoreApplication::translate("HomeView", "All"), QCoreApplication::translate("HomeView", "Fabric"), QCoreApplication::translate("HomeView", "Forge"), QCoreApplication::translate("HomeView", "Vanilla") }; }
-const QStringList navigationLabels() { return { QCoreApplication::translate("HomeView", "Home"), QCoreApplication::translate("HomeView", "Mods"), QCoreApplication::translate("HomeView", "Accounts"), QCoreApplication::translate("HomeView", "News"), QCoreApplication::translate("HomeView", "Settings"), QCoreApplication::translate("HomeView", "More") }; }
+QString homeText(const char* source, const char* spanish)
+{
+    const QString language = APPLICATION->settings()->get("Language").toString();
+    if (language.startsWith("es", Qt::CaseInsensitive))
+        return QString::fromUtf8(spanish);
+    return QCoreApplication::translate("HomeView", source);
+}
+const QStringList chipLabels() { return { homeText("All", "Todos"), homeText("Fabric", "Fabric"), homeText("Forge", "Forge"), homeText("Vanilla", "Vanilla") }; }
+const QStringList navigationLabels() { return { homeText("Home", "Inicio"), homeText("Mods", "Mods"), homeText("Accounts", "Cuentas"), homeText("News", "Noticias"), homeText("Settings", "Ajustes"), homeText("More", "Más") }; }
 const QStringList kFilterKeys{ QString(), "Fabric", "Forge", "Vanilla" };
 constexpr int kW = 181, kH = 161, kGap = 16;
 // cards are drawn on a 218x194 design and shrunk to fit kW x kH
@@ -137,8 +146,8 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     }();
     Q_UNUSED(tinted)
     setMinimumSize(qRound(940 * 0.8), qRound(520 * 0.8));
-    setAccessibleName(tr("Home"));
-    setAccessibleDescription(tr("Launcher home. Use Tab and arrow keys to navigate controls."));
+    setAccessibleName(homeText("Home", "Inicio"));
+    setAccessibleDescription(homeText("Launcher home. Use Tab and arrow keys to navigate controls.", "Pantalla principal del launcher. Usa Tab y las flechas para navegar."));
     setMouseTracking(true);
     m_clock.start();
     if (window())
@@ -157,9 +166,9 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     if (isVisible())
         m_pollTimer->start();
     setFocusPolicy(Qt::StrongFocus);
-    m_search->setPlaceholderText(tr("Search instances…"));
-    m_search->setAccessibleName(tr("Search instances"));
-    m_search->setAccessibleDescription(tr("Filter instances by name."));
+    m_search->setPlaceholderText(homeText("Search instances…", "Buscar instancias…"));
+    m_search->setAccessibleName(homeText("Search instances", "Buscar instancias"));
+    m_search->setAccessibleDescription(homeText("Filter instances by name.", "Filtrar instancias por nombre."));
     m_search->setStyleSheet(Monet::tintSheet("background:#36343b;color:#e6e0e9;border:none;border-radius:19px;padding:0 18px;"));
     connect(m_search, &QLineEdit::textChanged, this, [this] {
         m_scroll = m_scrollTarget = 0;
@@ -256,7 +265,7 @@ void HomeView::animate()
     if (m_hover >= 0 && !m_glow.contains(m_hover))
         m_glow.insert(m_hover, 0);
     for (auto it = m_glow.begin(); it != m_glow.end(); ++it)
-        it.value() += ((it.key() == m_hover ? 1.0 : 0.0) - it.value()) * 0.25;
+        it.value() += ((it.key() == m_hover ? 1.0 : 0.0) - it.value()) * 0.14;
     m_press += ((m_pressed == Play ? 1.0 : 0.0) - m_press) * 0.35;
     m_enter += (1.0 - m_enter) * 0.16;
     const int delta = m_scrollTarget - m_scroll;
@@ -357,23 +366,29 @@ void HomeView::paintEvent(QPaintEvent*)
     const QStringList chips = chipLabels();
     for (int i = 0; i < kNavCount; ++i) {
         const QRect r = navRect(i);
-        // every item sits on its own rotating shape; hover grows and speeds it up
+        // Keep navigation shapes still; hover only changes size and colour gently.
         const QPointF c(r.x() + 48.0, r.y() + 22.0);
         const int lobes[] = { 9, 4, 8, 5, 10, 6 };
         const bool current = i == 0;
         const double h = glow(Nav + i);
-        blob(p, c, 21 + 3 * h, lobes[i], current ? kPrimary : (h > 0.5 ? kContainer : kTonal), m_time,
-             (i % 2 ? -1 : 1) * (current ? 0.8 : 0.35 + 0.6 * h));
+        const QColor base = current ? kPrimary : kTonal;
+        const QColor target = current ? kPrimary : kContainer;
+        const QColor navColor = QColor::fromRgbF(
+            base.redF() + (target.redF() - base.redF()) * h,
+            base.greenF() + (target.greenF() - base.greenF()) * h,
+            base.blueF() + (target.blueF() - base.blueF()) * h,
+            base.alphaF() + (target.alphaF() - base.alphaF()) * h);
+        blob(p, c, 21 + 2 * h, lobes[i], navColor, 0, 0);
         p.save();
         p.translate(c);
-        p.scale(1 + 0.15 * h, 1 + 0.15 * h);
+        p.scale(1 + 0.04 * h, 1 + 0.04 * h);
         icon(p, i, { 0, 0 }, current ? kOnPrimary : kText);
         p.restore();
         text(p, { r.x(), r.y() + 46, r.width(), 20 }, navLabels[i], 13, kText, Qt::AlignCenter, i == 0);
         if (m_keyboardFocus == Nav + i) focusOutline(p, r, 18);
     }
 
-    text(p, { 148, 42, 250, 48 }, tr("Your instances"), 34, kText, Qt::AlignLeft | Qt::AlignVCenter, true);
+    text(p, { 148, 42, 250, 48 }, homeText("Your instances", "Tus instancias"), 34, kText, Qt::AlignLeft | Qt::AlignVCenter, true);
     // bubble with floating shapes behind the filters
     {
         const QRect row = chipRect(0).united(chipRect(kChipCount - 1)).adjusted(-22, -6, 22, 6);
@@ -442,7 +457,7 @@ void HomeView::paintEvent(QPaintEvent*)
     }
     p.restore();
     if (items.isEmpty())
-        text(p, gridRect(), tr("No instances yet. Press + to create one."), 16, kMuted);
+        text(p, gridRect(), homeText("No instances yet. Press + to create one.", "Aún no hay instancias. Pulsa + para crear una."), 16, kMuted);
 
     const QRect a = accountRect();
     box(p, a, 36, kCard);
@@ -461,14 +476,14 @@ void HomeView::paintEvent(QPaintEvent*)
         p.drawPixmap(avatar, m_face);
         p.restore();
     }
-    text(p, { a.x() + 78, a.y() + 14, 146, 24 }, m_player.isEmpty() ? tr("No account") : m_player, 18, kText,
+    text(p, { a.x() + 78, a.y() + 14, 146, 24 }, m_player.isEmpty() ? homeText("No account", "Sin cuenta") : m_player, 18, kText,
          Qt::AlignLeft | Qt::AlignVCenter, true);
-    text(p, { a.x() + 78, a.y() + 40, 146, 20 }, m_player.isEmpty() ? tr("Click to sign in") : tr("Player"), 13, kMuted,
+    text(p, { a.x() + 78, a.y() + 40, 146, 20 }, m_player.isEmpty() ? homeText("Click to sign in", "Pulsa para iniciar sesión") : homeText("Player", "Jugador"), 13, kMuted,
          Qt::AlignLeft | Qt::AlignVCenter);
 
     const QRect d = downloadRect();
     box(p, d, 36, kCard);
-    text(p, { d.x() + 78, d.y() + 12, d.width() - 100, 24 }, m_status.isEmpty() ? tr("No active downloads") : m_status, 15, kText,
+    text(p, { d.x() + 78, d.y() + 12, d.width() - 100, 24 }, m_status.isEmpty() ? homeText("No active downloads", "No hay descargas activas") : m_status, 15, kText,
          Qt::AlignLeft | Qt::AlignVCenter);
 
     // drawn on a 250x88 design and shrunk to playRect()
@@ -502,7 +517,7 @@ void HomeView::paintEvent(QPaintEvent*)
     p.setPen(Qt::NoPen);
     p.setBrush(ready ? kPrimary : kMuted);
     p.drawPolygon(QPolygonF({ badge + QPointF(-7, -11), badge + QPointF(-7, 11), badge + QPointF(12, 0) }));
-    text(p, play.adjusted(90, 0, -10, 0), tr("Play"), 30, ready ? kOnPrimary : kMuted, Qt::AlignCenter, true);
+    text(p, play.adjusted(90, 0, -10, 0), homeText("Play", "Jugar"), 30, ready ? kOnPrimary : kMuted, Qt::AlignCenter, true);
 }
 
 void HomeView::mouseMoveEvent(QMouseEvent* event)
