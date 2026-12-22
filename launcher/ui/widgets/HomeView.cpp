@@ -334,7 +334,7 @@ void HomeView::paintEvent(QPaintEvent*)
     p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
     p.fillRect(rect(), kBg);
     p.scale(m_scale, m_scale);
-    box(p, { 112, 16, viewW() - 128, viewH() - 32 }, 28, kPanel);
+    box(p, QRectF(112.0, 16.0, static_cast<qreal>(viewW() - 128), static_cast<qreal>(viewH() - 32)), 28, kPanel);
     {
         const QRect panel(112, 16, viewW() - 128, viewH() - 32);
         QPainterPath clip;
@@ -388,7 +388,7 @@ void HomeView::paintEvent(QPaintEvent*)
         p.scale(1 + 0.04 * h, 1 + 0.04 * h);
         icon(p, i, { 0, 0 }, current ? kOnPrimary : kText);
         p.restore();
-        text(p, { r.x(), r.y() + 46, r.width(), 20 }, navLabels[i], 13, kText, Qt::AlignCenter, i == 0);
+        text(p, QRectF(static_cast<qreal>(r.x()), static_cast<qreal>(r.y() + 46), static_cast<qreal>(r.width()), 20.0), navLabels[i], 13, kText, Qt::AlignCenter, i == 0);
         if (m_keyboardFocus == Nav + i) focusOutline(p, r, 18);
     }
 
@@ -412,12 +412,12 @@ void HomeView::paintEvent(QPaintEvent*)
     const int left = qBound(0, int(qFloor(m_filterPosition)), kChipCount - 1);
     const int right = qMin(left + 1, kChipCount - 1);
     const double blend = m_filterPosition - left;
-    const QRectF a = chipRect(left);
-    const QRectF b = chipRect(right);
-    QRectF selectedRect(a.x() + (b.x() - a.x()) * blend,
-                        a.y() + (b.y() - a.y()) * blend,
-                        a.width() + (b.width() - a.width()) * blend,
-                        a.height() + (b.height() - a.height()) * blend);
+    const QRectF startRect = chipRect(left);
+    const QRectF endRect = chipRect(right);
+    QRectF selectedRect(startRect.x() + (endRect.x() - startRect.x()) * blend,
+                        startRect.y() + (endRect.y() - startRect.y()) * blend,
+                        startRect.width() + (endRect.width() - startRect.width()) * blend,
+                        startRect.height() + (endRect.height() - startRect.height()) * blend);
     selectedRect.adjust(-m_filterBounce * 2.0, -m_filterBounce * 1.5,
                          m_filterBounce * 2.0, m_filterBounce * 1.5);
     const double morph = qAbs(m_filterPosition - qRound(m_filterPosition));
@@ -426,7 +426,6 @@ void HomeView::paintEvent(QPaintEvent*)
     activeChip.addRoundedRect(selectedRect, radius, radius);
     p.fillPath(activeChip, kPrimary);
     for (int i = 0; i < kChipCount; ++i) {
-        const bool on = i == m_filter;
         const double distance = qAbs(m_filterPosition - i);
         const double selected = qBound(0.0, 1.0 - distance, 1.0);
         const QColor labelColor = QColor::fromRgbF(
@@ -471,8 +470,8 @@ void HomeView::paintEvent(QPaintEvent*)
         const QPoint center(d.center().x(), d.y() + 74);
         blob(p, center, 48 + 5 * g, shapes[i % 5], colors[i % 5], m_time, selected ? 0.7 : 0.25);
         index.data(Qt::DecorationRole).value<QIcon>().paint(&p, QRect(center - QPoint(27, 27), QSize(54, 54)));
-        text(p, { d.x() + 12, d.y() + 136, d.width() - 24, 26 }, index.data().toString(), 20, kText, Qt::AlignCenter, true);
-        text(p, { d.x() + 12, d.y() + 164, d.width() - 24, 20 }, m_cache.value(index), 15, kMuted);
+        text(p, QRectF(static_cast<qreal>(d.x() + 12), static_cast<qreal>(d.y() + 136), static_cast<qreal>(d.width() - 24), 26.0), index.data().toString(), 20, kText, Qt::AlignCenter, true);
+        text(p, QRectF(static_cast<qreal>(d.x() + 12), static_cast<qreal>(d.y() + 164), static_cast<qreal>(d.width() - 24), 20.0), m_cache.value(index), 15, kMuted);
         if (selected || m_hoverCard == i) {
             const QRect menu = QRect(d.right() - 46, 10, 36, 36);
             box(p, menu, 18, m_hover == CardMenu ? kTonal : kContainer);
@@ -503,14 +502,14 @@ void HomeView::paintEvent(QPaintEvent*)
         p.drawPixmap(avatar, m_face);
         p.restore();
     }
-    text(p, { a.x() + 78, a.y() + 14, 146, 24 }, m_player.isEmpty() ? homeText("No account", "Sin cuenta") : m_player, 18, kText,
+    text(p, QRectF(static_cast<qreal>(a.x() + 78), static_cast<qreal>(a.y() + 14), 146.0, 24.0), m_player.isEmpty() ? homeText("No account", "Sin cuenta") : m_player, 18, kText,
          Qt::AlignLeft | Qt::AlignVCenter, true);
-    text(p, { a.x() + 78, a.y() + 40, 146, 20 }, m_player.isEmpty() ? homeText("Click to sign in", "Pulsa para iniciar sesión") : homeText("Player", "Jugador"), 13, kMuted,
+    text(p, QRectF(static_cast<qreal>(a.x() + 78), static_cast<qreal>(a.y() + 40), 146.0, 20.0), m_player.isEmpty() ? homeText("Click to sign in", "Pulsa para iniciar sesión") : homeText("Player", "Jugador"), 13, kMuted,
          Qt::AlignLeft | Qt::AlignVCenter);
 
     const QRect d = downloadRect();
     box(p, d, 36, kCard);
-    text(p, { d.x() + 78, d.y() + 12, d.width() - 100, 24 }, m_status.isEmpty() ? homeText("No active downloads", "No hay descargas activas") : m_status, 15, kText,
+    text(p, QRectF(static_cast<qreal>(d.x() + 78), static_cast<qreal>(d.y() + 12), static_cast<qreal>(d.width() - 100), 24.0), m_status.isEmpty() ? homeText("No active downloads", "No hay descargas activas") : m_status, 15, kText,
          Qt::AlignLeft | Qt::AlignVCenter);
 
     // drawn on a 250x88 design and shrunk to playRect()
