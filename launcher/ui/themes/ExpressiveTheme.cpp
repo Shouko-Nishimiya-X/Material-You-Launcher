@@ -70,8 +70,5 @@ QTreeView::item { min-height: 32px; }
 QTreeView::item:hover { background: #36343b; }
 QTreeView::item:selected { background: #4f378b; color: #e6e0e9; }
 QHeaderView::section { background: #2b2930; border: none; padding: 7px 10px; }
-QCheckBox::indicator, QRadioButton::indicator { width: 16px; height: 16px; border: 2px solid #938f99; border-radius: 5px; }
-QRadioButton::indicator { border-radius: 10px; }
-QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: #d0bcff; border-color: #d0bcff; }
 )");
 }
