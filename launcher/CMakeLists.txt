@@ -856,6 +856,8 @@ SET(LAUNCHER_SOURCES
 
     # GUI - windows
     ui/MainWindow.h
+    ui/UiAnimator.h
+    ui/UiAnimator.cpp
     ui/MainWindow.cpp
     ui/InstanceWindow.h
     ui/InstanceWindow.cpp

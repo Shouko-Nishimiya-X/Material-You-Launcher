@@ -54,6 +54,7 @@
 #include "ui/GuiUtil.h"
 #include "ui/InstanceWindow.h"
 #include "ui/MainWindow.h"
+#include "ui/UiAnimator.h"
 #include "ui/ToolTipFilter.h"
 #include "ui/ViewLogWindow.h"
 
@@ -1781,6 +1782,11 @@ MainWindow* Application::showMainWindow(bool minimized)
         m_mainWindow->raise();
         m_mainWindow->activateWindow();
     } else {
+        static bool animatorInstalled = false;
+        if (!animatorInstalled) {
+            installEventFilter(new UiAnimator(this));
+            animatorInstalled = true;
+        }
         m_mainWindow = new MainWindow();
 
         QScreen* targetScreen = m_mainWindow->screen() ? m_mainWindow->screen() : QGuiApplication::primaryScreen();
@@ -1790,15 +1796,10 @@ MainWindow* Application::showMainWindow(bool minimized)
         m_mainWindow->setMinimumSize(minimumWidth, minimumHeight);
 
         m_mainWindow->restoreState(QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowState").toString().toUtf8()));
-        const QByteArray savedGeometry =
-            QByteArray::fromBase64(APPLICATION->settings()->get("MainWindowGeometry").toString().toUtf8());
-        if (savedGeometry.isEmpty() || !m_mainWindow->restoreGeometry(savedGeometry)) {
-            // First launch (or invalid saved geometry): use a compact centered layout.
-            const QSize initialSize(qMax(minimumWidth, qMin(960, available.width() - 64)),
-                                    qMax(minimumHeight, qMin(680, available.height() - 64)));
-            m_mainWindow->resize(initialSize);
-            m_mainWindow->move(available.center() - QPoint(initialSize.width() / 2, initialSize.height() / 2));
-        }
+        // always open compact and centred on the desktop (31 px allows for the title bar)
+        const QSize initialSize(minimumWidth, minimumHeight);
+        m_mainWindow->resize(initialSize);
+        m_mainWindow->move(available.center() - QPoint(initialSize.width() / 2, (initialSize.height() + 31) / 2));
         m_mainWindow->hideClassicBars();
 
         if (minimized) {

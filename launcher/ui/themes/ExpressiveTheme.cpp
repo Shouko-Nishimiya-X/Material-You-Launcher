@@ -60,8 +60,8 @@ QScrollBar:vertical { width: 10px; background: transparent; }
 QScrollBar:horizontal { height: 10px; background: transparent; }
 QScrollBar::handle { background: #49454f; border-radius: 5px; min-height: 30px; min-width: 30px; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
-WideBar { border: none; spacing: 10px; padding: 8px; }
-WideBar QToolButton { background: #2b2930; border-radius: 18px; padding: 10px 14px; min-height: 30px; min-width: 130px; text-align: left; }
+WideBar { border: none; spacing: 4px; padding: 4px; }
+WideBar QToolButton { background: #2b2930; border-radius: 16px; padding: 5px 14px; min-height: 22px; min-width: 130px; text-align: left; }
 WideBar QToolButton:hover { background: #4a4458; }
 WideBar QToolButton:pressed { background: #4f378b; border-radius: 8px; }
 WideBar QToolButton:disabled { color: #79747e; background: #211f26; }
@@ -70,5 +70,17 @@ QTreeView::item { min-height: 32px; }
 QTreeView::item:hover { background: #36343b; }
 QTreeView::item:selected { background: #4f378b; color: #e6e0e9; }
 QHeaderView::section { background: #2b2930; border: none; padding: 7px 10px; }
+QAbstractSpinBox { padding-right: 34px; min-height: 22px; }
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button { subcontrol-origin: border; width: 26px; height: 14px; border: none; background: #4a4458; right: 4px; }
+QAbstractSpinBox::up-button { subcontrol-position: top right; top: 3px; border-top-left-radius: 9px; border-top-right-radius: 9px; }
+QAbstractSpinBox::down-button { subcontrol-position: bottom right; bottom: 3px; border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; }
+QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover { background: #625b71; }
+QAbstractSpinBox::up-arrow, QComboBox::down-arrow, QHeaderView::up-arrow { width: 12px; height: 12px; }
+QAbstractSpinBox::up-arrow { image: url(:/icons/fluent_dark/spin-up.svg); }
+QAbstractSpinBox::down-arrow { image: url(:/icons/fluent_dark/spin-down.svg); width: 12px; height: 12px; }
+QComboBox::down-arrow, QHeaderView::down-arrow { image: url(:/icons/fluent_dark/spin-down.svg); width: 12px; height: 12px; }
+QHeaderView::up-arrow { image: url(:/icons/fluent_dark/spin-up.svg); }
+QTabBar QToolButton { background: #4a4458; border-radius: 10px; margin: 2px; padding: 2px; }
+QToolBarExtension { background: #4a4458; border-radius: 10px; }
 )");
 }

@@ -35,6 +35,7 @@
  *      limitations under the License.
  */
 
+#include "ui/UiAnimator.h"
 #include "PageContainer.h"
 #include "BuildConfig.h"
 #include "PageContainer_p.h"
@@ -231,6 +232,8 @@ void PageContainer::showPage(int row)
         m_pageStack->setCurrentIndex(m_currentPage->stackIndex);
         m_header->setText(m_currentPage->displayName());
         m_currentPage->opened();
+        if (isVisible())
+            UiAnimator::reveal(this, m_pageStack->geometry());
     } else {
         m_pageStack->setCurrentIndex(0);
         m_header->setText(QString());
