@@ -9,9 +9,16 @@ NewsDialog::NewsDialog(QList<NewsEntryPtr> entries, QWidget* parent) : QDialog(p
 {
     ui->setupUi(this);
 
-    for (auto entry : entries) {
-        ui->articleListWidget->addItem(entry->title);
-        m_entries.insert(entry->title, entry);
+    // News articles can contain remote images. Use a registered metadata-cache
+    // namespace before the QTextBrowser starts requesting those images.
+    ui->currentArticleContentBrowser->setMetaEntry("meta");
+
+    for (const auto& entry : entries) {
+        if (!entry)
+            continue;
+
+        auto* item = new QListWidgetItem(entry->title, ui->articleListWidget);
+        m_entries.insert(item->text(), entry);
     }
 
     connect(ui->articleListWidget, &QListWidget::currentTextChanged, this, &NewsDialog::selectedArticleChanged);
@@ -19,14 +26,15 @@ NewsDialog::NewsDialog(QList<NewsEntryPtr> entries, QWidget* parent) : QDialog(p
 
     m_article_list_hidden = ui->articleListWidget->isHidden();
 
-    auto first_item = ui->articleListWidget->item(0);
-    first_item->setSelected(true);
-
-    auto article_entry = m_entries.constFind(first_item->text()).value();
-    ui->articleTitleLabel->setText(QString("<a href='%1'>%2</a>").arg(article_entry->link, first_item->text()));
-
-    ui->currentArticleContentBrowser->setText(article_entry->content);
-    ui->currentArticleContentBrowser->flush();
+    if (auto* first_item = ui->articleListWidget->item(0)) {
+        ui->articleListWidget->setCurrentItem(first_item);
+        selectedArticleChanged(first_item->text());
+    } else {
+        // A failed or empty RSS feed must never dereference a missing first item.
+        ui->articleTitleLabel->setText(tr("No news available."));
+        ui->currentArticleContentBrowser->setText(tr("There are currently no news articles to display."));
+        ui->toggleListButton->setEnabled(false);
+    }
 
     connect(this, &QDialog::finished, this,
             [this] { APPLICATION->settings()->set("NewsGeometry", QString::fromUtf8(saveGeometry().toBase64())); });
@@ -36,17 +44,25 @@ NewsDialog::NewsDialog(QList<NewsEntryPtr> entries, QWidget* parent) : QDialog(p
 
 NewsDialog::~NewsDialog()
 {
+    // Ignore image downloads that may still be pending when the dialog closes.
+    if (ui && ui->currentArticleContentBrowser)
+        ui->currentArticleContentBrowser->flush();
     delete ui;
 }
 
 void NewsDialog::selectedArticleChanged(const QString& new_title)
 {
-    auto article_entry = m_entries.constFind(new_title).value();
+    const auto article_it = m_entries.constFind(new_title);
+    if (article_it == m_entries.cend() || !article_it.value())
+        return;
 
-    ui->articleTitleLabel->setText(QString("<a href='%1'>%2</a>").arg(article_entry->link, new_title));
+    const auto& article_entry = article_it.value();
 
-    ui->currentArticleContentBrowser->setText(article_entry->content);
+    // Prevent a previous article's delayed image requests from modifying the
+    // document after the user has selected a different article.
     ui->currentArticleContentBrowser->flush();
+    ui->articleTitleLabel->setText(QString("<a href='%1'>%2</a>").arg(article_entry->link, new_title));
+    ui->currentArticleContentBrowser->setText(article_entry->content);
 }
 
 void NewsDialog::toggleArticleList()
