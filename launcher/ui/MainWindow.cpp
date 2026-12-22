@@ -69,6 +69,9 @@
 #include <QMainWindow>
 #include <QMenu>
 #include <QMenuBar>
+#include <QGraphicsOpacityEffect>
+#include <QPropertyAnimation>
+#include <QEasingCurve>
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QShortcut>
@@ -149,6 +152,37 @@ QString profileInUseFilter(const QString& profile, bool used)
         return profile;
     }
 }
+class MenuAnimationFilter final : public QObject {
+   public:
+    using QObject::QObject;
+
+   protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() == QEvent::Show) {
+            if (auto* menu = qobject_cast<QMenu*>(watched)) {
+                auto* effect = qobject_cast<QGraphicsOpacityEffect*>(menu->graphicsEffect());
+                if (!effect) {
+                    if (menu->graphicsEffect())
+                        return QObject::eventFilter(watched, event);
+                    effect = new QGraphicsOpacityEffect(menu);
+                    menu->setGraphicsEffect(effect);
+                }
+                for (auto* running : menu->findChildren<QPropertyAnimation*>(QStringLiteral("m3MenuFade")))
+                    running->stop();
+                effect->setOpacity(0.76);
+                auto* animation = new QPropertyAnimation(effect, "opacity", menu);
+                animation->setObjectName(QStringLiteral("m3MenuFade"));
+                animation->setDuration(150);
+                animation->setStartValue(0.76);
+                animation->setEndValue(1.0);
+                animation->setEasingCurve(QEasingCurve::OutCubic);
+                animation->start(QAbstractAnimation::DeleteWhenStopped);
+            }
+        }
+        return QObject::eventFilter(watched, event);
+    }
+};
 }  // namespace
 
 static QString instanceSubtitle(const QModelIndex& index)
@@ -246,6 +280,13 @@ void MainWindow::hideClassicBars()
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+
+    // Give every popup and submenu a short fade without replacing native menu behavior.
+    static MenuAnimationFilter* menuAnimationFilter = nullptr;
+    if (!menuAnimationFilter) {
+        menuAnimationFilter = new MenuAnimationFilter(qApp);
+        qApp->installEventFilter(menuAnimationFilter);
+    }
 
     setWindowIcon(APPLICATION->logo());
     setWindowTitle(APPLICATION->applicationDisplayName());
