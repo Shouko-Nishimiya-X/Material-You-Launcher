@@ -96,7 +96,7 @@ class PageViewDelegate : public QStyledItemDelegate {
     QElapsedTimer m_clock;
 
    public:
-    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
+    QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override
     {
         QSize size = QStyledItemDelegate::sizeHint(option, index);
         const bool m3 = expressive(option.palette);
