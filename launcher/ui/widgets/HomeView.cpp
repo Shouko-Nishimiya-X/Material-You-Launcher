@@ -108,28 +108,28 @@ void icon(QPainter& p, int kind, QPointF c, const QColor& color)
     p.fillPath(path.translated(c), color);
 }
 
-void box(QPainter& p, const QRect& r, int radius, const QColor& color)
+void box(QPainter& p, const QRectF& r, int radius, const QColor& color)
 {
     p.setPen(Qt::NoPen);
     p.setBrush(color);
     p.drawRoundedRect(r, radius, radius);
 }
 
-void focusOutline(QPainter& p, const QRect& r, int radius = 12)
+void focusOutline(QPainter& p, const QRectF& r, int radius = 12)
 {
     p.setBrush(Qt::NoBrush);
     p.setPen(QPen(kPrimary, 2));
     p.drawRoundedRect(r.adjusted(2, 2, -2, -2), radius, radius);
 }
 
-void text(QPainter& p, const QRect& r, const QString& s, int px, const QColor& color, int flags = Qt::AlignCenter, bool bold = false)
+void text(QPainter& p, const QRectF& r, const QString& s, int px, const QColor& color, int flags = Qt::AlignCenter, bool bold = false)
 {
     QFont f = p.font();
     f.setPixelSize(px);
     f.setBold(bold);
     p.setFont(f);
     p.setPen(color);
-    p.drawText(r, flags, p.fontMetrics().elidedText(s, Qt::ElideRight, r.width()));
+    p.drawText(r, flags, p.fontMetrics().elidedText(s, Qt::ElideRight, qFloor(r.width())));
 }
 }  // namespace
 
