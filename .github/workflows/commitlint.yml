@@ -1,36 +1,78 @@
 name: Commit lint
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   commitlint:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4.2.2
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Set up Node.js
+
+      - name: Set up Node.js 26
         uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Install commitlint dependencies
+          node-version: 26
+          check-latest: true
+
+      - name: Install Commitlint
         run: |
           npm install --no-save --package-lock=false \
             @commitlint/cli@latest \
-            @commitlint/types@latest \
-            conventional-changelog-conventionalcommits@latest \
-            tsx@latest
-      - name: Debug [Versions]
+            @commitlint/config-conventional@latest
+
+      - name: Show tool versions
         run: |
           git --version
           node --version
           npm --version
-          npx commitlint --version
+          npx --no-install commitlint --version
 
-      - name: Validate current commit (last commit) with commitlint
+      - name: Validate all pushed commits
         if: github.event_name == 'push'
-        run: npx commitlint --last --verbose
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        shell: bash
+        run: |
+          set -euo pipefail
 
-      - name: Validate PR commits with commitlint
+          if [[ "$BEFORE" =~ ^0+$ ]]; then
+            commits="$(git rev-list --reverse "$AFTER")"
+          else
+            commits="$(git rev-list --reverse "$BEFORE..$AFTER")"
+          fi
+
+          if [[ -z "$commits" ]]; then
+            echo "No commits to validate."
+            exit 0
+          fi
+
+          while IFS= read -r sha; do
+            [[ -z "$sha" ]] && continue
+            echo "::group::Commit $sha"
+            git show -s --format=%B "$sha" | npx --no-install commitlint --verbose
+            echo "::endgroup::"
+          done <<< "$commits"
+
+      - name: Validate all pull request commits
         if: github.event_name == 'pull_request'
-        run: npx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-list --reverse "$BASE_SHA..$HEAD_SHA" | while IFS= read -r sha; do
+            [[ -z "$sha" ]] && continue
+            echo "::group::Commit $sha"
+            git show -s --format=%B "$sha" | npx --no-install commitlint --verbose
+            echo "::endgroup::"
+          done
