@@ -6,11 +6,14 @@
 #include <QItemSelectionModel>
 #include <QWidget>
 #include <QTimer>
+#include <QPointF>
+#include <QVector>
 #include <functional>
 
 class QLineEdit;
 class LoadingIndicator;
 class WavyProgressBar;
+class CatPainter;
 
 /** Material 3 Expressive home screen: navigation rail, instance cards and a big play button. */
 class HomeView : public QWidget {
@@ -21,6 +24,9 @@ class HomeView : public QWidget {
     void refresh();
     /** Photo drawn behind the floating shapes; empty removes it. */
     void setBackground(const QString& path);
+    void setCatVisible(bool visible);
+    void reloadCatPack();
+    void setSnowEnabled(bool enabled);
 
    signals:
     void addRequested();
@@ -51,7 +57,18 @@ class HomeView : public QWidget {
     QRect playRect() const { return { viewW() - 250, viewH() - 109, 200, 70 }; }
     QRect accountRect() const { return { 410, 30, 240, 72 }; }
     QRect downloadRect() const { return { 148, viewH() - 110, qMin(640, viewW() - 480), 72 }; }
+    struct Snowflake {
+        QPointF position;
+        qreal radius = 2.0;
+        qreal opacity = 0.5;
+        qreal speedX = 0.0;
+        qreal speedY = 1.0;
+        qreal phase = 0.0;
+        qreal amplitude = 0.5;
+    };
     void pollDownload();
+    void syncSnowTimer();
+    void updateSnowflakes();
     int cardAt(const QPoint& p) const;
     int hitTest(const QPoint& p) const;
     void animate();
@@ -69,6 +86,11 @@ class HomeView : public QWidget {
     QString m_player;
     QPixmap m_face;
     QPixmap m_photo;
+    CatPainter* m_catPainter = nullptr;
+    QVector<Snowflake> m_snowflakes;
+    QTimer* m_snowTimer = nullptr;
+    bool m_catVisible = false;
+    bool m_snowEnabled = false;
     int m_filter = 0;
     double m_filterPosition = 0;
     double m_filterBounce = 0;
