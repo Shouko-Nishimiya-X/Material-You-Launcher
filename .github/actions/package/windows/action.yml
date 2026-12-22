@@ -184,17 +184,15 @@ runs:
         $workspace = $env:GITHUB_WORKSPACE
         $installDir = Join-Path $workspace $env:INSTALL_DIR
         $classicInstaller = Join-Path $workspace "MaterialMinecraftLauncher-Setup.exe"
-        $bundledInstaller = Join-Path $installDir "MaterialMinecraftLauncher-Setup.exe"
         $wrapperScript = Join-Path $workspace "$($env:BUILD_DIR)/program_info/win_setup_ui.nsi"
 
         if (!(Test-Path -LiteralPath $classicInstaller -PathType Leaf)) {
           throw "Classic installer was not generated: $classicInstaller"
         }
-        if (!(Test-Path -LiteralPath $installDir -PathType Container)) {
-          throw "Install directory does not exist: $installDir"
+        if (!(Test-Path -LiteralPath $wrapperScript -PathType Leaf)) {
+          throw "Material installer script was not generated: $wrapperScript"
         }
 
-        Copy-Item -LiteralPath $classicInstaller -Destination $bundledInstaller -Force
         Push-Location $installDir
         try {
           makensis -NOCD $wrapperScript
