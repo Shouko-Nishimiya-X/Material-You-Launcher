@@ -268,8 +268,10 @@ int HomeView::hitTest(const QPoint& p) const
 {
     const int card = cardAt(p);
     if (card >= 0) {
-        const bool selected = visibleItems()[card] == m_selection->currentIndex();
-        return selected && menuRect(cardRect(card)).contains(p) ? int(CardMenu) : Card + card;
+        const auto items = visibleItems();
+        const bool selected = items[card] == m_selection->currentIndex();
+        const bool hovered = m_hover == Card + card;
+        return (selected || hovered) && menuRect(cardRect(card)).contains(p) ? int(CardMenu) : Card + card;
     }
     if (QRect(24, 24, 64, 56).contains(p))
         return Add;
@@ -429,7 +431,7 @@ void HomeView::paintEvent(QPaintEvent*)
         index.data(Qt::DecorationRole).value<QIcon>().paint(&p, QRect(center - QPoint(27, 27), QSize(54, 54)));
         text(p, { d.x() + 12, d.y() + 136, d.width() - 24, 26 }, index.data().toString(), 20, kText, Qt::AlignCenter, true);
         text(p, { d.x() + 12, d.y() + 164, d.width() - 24, 20 }, m_cache.value(index), 15, kMuted);
-        if (selected) {
+        if (selected || m_hover == Card + i || m_hover == CardMenu) {
             const QRect menu = QRect(d.right() - 46, 10, 36, 36);
             box(p, menu, 18, m_hover == CardMenu ? kTonal : kContainer);
             p.translate(menu.center());
