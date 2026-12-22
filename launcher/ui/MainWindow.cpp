@@ -244,7 +244,7 @@ void MainWindow::setupHomeView()
 
     auto* settings = APPLICATION->settings();
     home->setBackground(settings->get("HomeBackground").toString());
-    home->setCatVisible(settings->get("EnableCat").toBool() && settings->get("TheCat").toBool());
+    home->setCatVisible(settings->get("EnableCat").toBool());
     home->setSnowEnabled(settings->get("Snow").toBool());
 
     // The classic instance list is hidden by the Material home screen, so mirror both effects here.
@@ -254,8 +254,8 @@ void MainWindow::setupHomeView()
         const QString id = setting.id();
         if (id == "HomeBackground") {
             home->setBackground(value.toString());
-        } else if (id == "EnableCat" || id == "TheCat") {
-            home->setCatVisible(settings->get("EnableCat").toBool() && settings->get("TheCat").toBool());
+        } else if (id == "EnableCat") {
+            home->setCatVisible(value.toBool());
         } else if (id == "CatOpacity" || id == "CatFit") {
             home->update();
         }
