@@ -224,6 +224,7 @@ void HomeView::reloadCatPack()
     if (!path.isEmpty()) {
         m_catPainter = new CatPainter(path, this);
         connect(m_catPainter, &CatPainter::updateFrame, this, [this] { update(); });
+        m_catPainter->setRunning(isVisible() && window() && window()->isActiveWindow());
     }
     update();
 }
@@ -274,7 +275,10 @@ void HomeView::updateSnowflakes()
     const int targetCount = qBound(18, width * height / 16000, 150);
     while (m_snowflakes.size() < targetCount) {
         Snowflake flake;
-        flake.position = QPointF(QRandomGenerator::global()->bounded(width), QRandomGenerator::global()->bounded(height));
+        const int panelWidth = qMax(1, width - 128);
+        const int panelHeight = qMax(1, height - 32);
+        flake.position = QPointF(112 + QRandomGenerator::global()->bounded(panelWidth),
+                                 16 + QRandomGenerator::global()->bounded(panelHeight));
         flake.radius = QRandomGenerator::global()->bounded(12, 34) / 10.0;
         flake.opacity = QRandomGenerator::global()->bounded(35, 76) / 100.0;
         flake.speedX = QRandomGenerator::global()->bounded(-12, 13) / 100.0;
@@ -290,14 +294,16 @@ void HomeView::updateSnowflakes()
         flake.phase += 0.035;
         flake.position.rx() += flake.speedX + qSin(flake.phase) * flake.amplitude;
         flake.position.ry() += flake.speedY;
-        if (flake.position.y() > height + 5) {
-            flake.position.setY(-5);
-            flake.position.setX(QRandomGenerator::global()->bounded(width));
+        const int panelRight = width - 16;
+        const int panelBottom = height - 16;
+        if (flake.position.y() > panelBottom + 5) {
+            flake.position.setY(11);
+            flake.position.setX(112 + QRandomGenerator::global()->bounded(qMax(1, width - 128)));
         }
-        if (flake.position.x() < -5)
-            flake.position.setX(width + 5);
-        else if (flake.position.x() > width + 5)
-            flake.position.setX(-5);
+        if (flake.position.x() < 107)
+            flake.position.setX(panelRight + 5);
+        else if (flake.position.x() > panelRight + 5)
+            flake.position.setX(107);
     }
     update();
 }
@@ -788,7 +794,7 @@ bool HomeView::event(QEvent* event)
                     m_pollTimer->start();
             }
             if (m_catPainter)
-                m_catPainter->setRunning(type == QEvent::Show || type == QEvent::WindowActivate);
+                m_catPainter->setRunning(isVisible() && window() && window()->isActiveWindow());
             syncSnowTimer();
         }
     }
