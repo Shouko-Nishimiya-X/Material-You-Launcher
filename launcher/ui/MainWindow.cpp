@@ -242,10 +242,23 @@ void MainWindow::setupHomeView()
     connect(APPLICATION->accounts(), &AccountList::listActivityChanged, home, updatePlayer);
     updatePlayer();
 
-    home->setBackground(APPLICATION->settings()->get("HomeBackground").toString());
-    connect(APPLICATION->settings(), &SettingsObject::SettingChanged, home, [home](const Setting& setting, const QVariant& value) {
-        if (setting.id() == "HomeBackground")
+    auto* settings = APPLICATION->settings();
+    home->setBackground(settings->get("HomeBackground").toString());
+    home->setCatVisible(settings->get("EnableCat").toBool() && settings->get("TheCat").toBool());
+    home->setSnowEnabled(settings->get("Snow").toBool());
+
+    // The classic instance list is hidden by the Material home screen, so mirror both effects here.
+    connect(APPLICATION, &Application::currentCatChanged, home, [home](int) { home->reloadCatPack(); });
+    connect(APPLICATION, &Application::currentSnowChanged, home, [home](bool visible) { home->setSnowEnabled(visible); });
+    connect(settings, &SettingsObject::SettingChanged, home, [home, settings](const Setting& setting, const QVariant& value) {
+        const QString id = setting.id();
+        if (id == "HomeBackground") {
             home->setBackground(value.toString());
+        } else if (id == "EnableCat" || id == "TheCat") {
+            home->setCatVisible(settings->get("EnableCat").toBool() && settings->get("TheCat").toBool());
+        } else if (id == "CatOpacity" || id == "CatFit") {
+            home->update();
+        }
     });
     connect(home, &HomeView::addRequested, ui->actionAddInstance, &QAction::trigger);
     connect(home, &HomeView::playRequested, ui->actionLaunchInstance, &QAction::trigger);
