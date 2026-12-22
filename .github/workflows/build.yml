@@ -16,6 +16,7 @@ on:
       - "program_info/**"
       - "CMakeLists.txt"
       - "cmake/**"
+      - ".github/actions/**"
       - ".github/workflows/build.yml"
   workflow_call:
     inputs:
