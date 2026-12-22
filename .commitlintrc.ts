@@ -36,6 +36,7 @@ export default {
 				'docs',
 				'feat',
 				'fix',
+				'ui',
 				'perf',
 				'refactor',
 				'revert',
