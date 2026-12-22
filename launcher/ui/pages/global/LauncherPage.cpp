@@ -58,6 +58,7 @@
 
 #include <QApplication>
 #include <QProcess>
+#include <QAbstractSpinBox>
 
 // FIXME: possibly move elsewhere
 enum InstSortMode {
@@ -72,6 +73,9 @@ enum InstSortMode {
 LauncherPage::LauncherPage(QWidget* parent) : QWidget(parent), ui(new Ui::LauncherPage)
 {
     ui->setupUi(this);
+
+    // Keep the numeric field clean while retaining keyboard and wheel stepping.
+    ui->lineLimitSpinBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
 
     ui->sortingModeGroup->setId(ui->sortByNameBtn, Sort_Name);
     ui->sortingModeGroup->setId(ui->sortLastLaunchedBtn, Sort_LastLaunch);
