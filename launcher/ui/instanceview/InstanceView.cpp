@@ -505,20 +505,21 @@ void InstanceView::setPaintSnow(bool visible)
 {
     m_snowVisible = visible;
 
-    disconnect(m_snowTimer, &QTimer::timeout, this, nullptr);
-    delete m_snowTimer;
-    m_snowTimer = nullptr;
+    if (m_snowTimer) {
+        disconnect(m_snowTimer, &QTimer::timeout, this, nullptr);
+        m_snowTimer->stop();
+        delete m_snowTimer;
+        m_snowTimer = nullptr;
+    }
 
-    if (visible) {
-        // Snow state and painting are UI-owned; update them on the GUI thread only.
+    // The classic list is hidden by the Material home screen. Do not animate it off-screen.
+    if (visible && isVisible()) {
         m_snowTimer = new QTimer(this);
         m_snowTimer->setTimerType(Qt::CoarseTimer);
         m_snowTimer->setInterval(33);
         connect(m_snowTimer, &QTimer::timeout, this, [this] { updateSnowflakesPosition(); });
         m_snowTimer->start();
-
     } else {
-        // Clear the snowflakes vector
         m_snowflakes.clear();
         this->viewport()->update();
     }
@@ -536,15 +537,42 @@ void InstanceView::onCurrentSnowChanged(bool visible)
  */
 void InstanceView::setPaintCat(bool visible)
 {
+    m_catVisible = visible;
     if (m_cat) {
         disconnect(m_cat, &CatPainter::updateFrame, this, nullptr);
         delete m_cat;
         m_cat = nullptr;
     }
-    if (visible) {
-        m_cat = new CatPainter(APPLICATION->themeManager()->getCatPack(), this);
-        connect(m_cat, &CatPainter::updateFrame, this, [this] { viewport()->update(); });
+    if (visible && isVisible()) {
+        const QString path = APPLICATION->themeManager()->getCatPack();
+        if (!path.isEmpty()) {
+            m_cat = new CatPainter(path, this);
+            connect(m_cat, &CatPainter::updateFrame, this, [this] { viewport()->update(); });
+        }
     }
+    viewport()->update();
+}
+
+void InstanceView::showEvent(QShowEvent* event)
+{
+    QAbstractItemView::showEvent(event);
+    if (m_snowVisible)
+        setPaintSnow(true);
+    if (m_catVisible)
+        setPaintCat(true);
+}
+
+void InstanceView::hideEvent(QHideEvent* event)
+{
+    if (m_snowTimer)
+        m_snowTimer->stop();
+    m_snowflakes.clear();
+    if (m_cat) {
+        disconnect(m_cat, &CatPainter::updateFrame, this, nullptr);
+        delete m_cat;
+        m_cat = nullptr;
+    }
+    QAbstractItemView::hideEvent(event);
 }
 
 void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
