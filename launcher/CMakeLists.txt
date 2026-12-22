@@ -665,8 +665,6 @@ set(PRISMUPDATER_SOURCES
     net/HeaderProxy.h
     net/RawHeaderProxy.h
 
-    ui/dialogs/LaunchScreen.cpp
-    ui/dialogs/LaunchScreen.h
     ui/dialogs/ProgressDialog.cpp
     ui/dialogs/ProgressDialog.h
     ui/widgets/SubTaskProgressBar.h
@@ -1134,6 +1132,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/NewsDialog.h
     ui/pagedialog/PageDialog.cpp
     ui/pagedialog/PageDialog.h
+    ui/dialogs/LaunchScreen.cpp
+    ui/dialogs/LaunchScreen.h
     ui/dialogs/ProgressDialog.cpp
     ui/dialogs/ProgressDialog.h
     ui/dialogs/ReviewMessageBox.cpp
