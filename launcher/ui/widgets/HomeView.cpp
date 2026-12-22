@@ -6,6 +6,7 @@
 #include "ui/themes/Monet.h"
 #include "WavyProgressBar.h"
 #include "ui/themes/CatPainter.h"
+#include "ui/themes/ThemeManager.h"
 
 #include <QApplication>
 #include <QLabel>
