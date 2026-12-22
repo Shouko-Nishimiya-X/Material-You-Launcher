@@ -181,8 +181,30 @@ runs:
         BUILD_DIR: build
         INSTALL_DIR: install
       run: |
-        cd ${{ env.INSTALL_DIR }}
-        makensis -NOCD "${{ github.workspace }}/${{ env.BUILD_DIR }}/program_info/win_setup_ui.nsi"
+        $workspace = $env:GITHUB_WORKSPACE
+        $installDir = Join-Path $workspace $env:INSTALL_DIR
+        $classicInstaller = Join-Path $workspace "MaterialMinecraftLauncher-Setup.exe"
+        $bundledInstaller = Join-Path $installDir "MaterialMinecraftLauncher-Setup.exe"
+        $wrapperScript = Join-Path $workspace "$($env:BUILD_DIR)/program_info/win_setup_ui.nsi"
+
+        if (!(Test-Path -LiteralPath $classicInstaller -PathType Leaf)) {
+          throw "Classic installer was not generated: $classicInstaller"
+        }
+        if (!(Test-Path -LiteralPath $installDir -PathType Container)) {
+          throw "Install directory does not exist: $installDir"
+        }
+
+        Copy-Item -LiteralPath $classicInstaller -Destination $bundledInstaller -Force
+        Push-Location $installDir
+        try {
+          makensis -NOCD $wrapperScript
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+        }
+        finally {
+          Pop-Location
+        }
 
     - name: Upload binary zip
       uses: actions/upload-artifact@v7
