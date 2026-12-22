@@ -106,6 +106,13 @@ void box(QPainter& p, const QRect& r, int radius, const QColor& color)
     p.drawRoundedRect(r, radius, radius);
 }
 
+void focusOutline(QPainter& p, const QRect& r, int radius = 12)
+{
+    p.setBrush(Qt::NoBrush);
+    p.setPen(QPen(kPrimary, 2));
+    p.drawRoundedRect(r.adjusted(2, 2, -2, -2), radius, radius);
+}
+
 void text(QPainter& p, const QRect& r, const QString& s, int px, const QColor& color, int flags = Qt::AlignCenter, bool bold = false)
 {
     QFont f = p.font();
@@ -335,6 +342,7 @@ void HomeView::paintEvent(QPaintEvent*)
     const auto glow = [this](int id) { return m_glow.value(id); };
 
     box(p, { 24, 24, 64, 56 }, qRound(18 + 10 * glow(Add)), kContainer);
+    if (m_keyboardFocus == Add) focusOutline(p, { 24, 24, 64, 56 }, 18);
     p.save();
     p.translate(56, 52);
     p.rotate(90 * glow(Add));
@@ -358,9 +366,10 @@ void HomeView::paintEvent(QPaintEvent*)
         icon(p, i, { 0, 0 }, current ? kOnPrimary : kText);
         p.restore();
         text(p, { r.x(), r.y() + 46, r.width(), 20 }, navLabels[i], 13, kText, Qt::AlignCenter, i == 0);
+        if (m_keyboardFocus == Nav + i) focusOutline(p, r, 18);
     }
 
-    text(p, { 148, 42, 250, 48 }, tr("Tus instancias"), 34, kText, Qt::AlignLeft | Qt::AlignVCenter, true);
+    text(p, { 148, 42, 250, 48 }, tr("Your instances"), 34, kText, Qt::AlignLeft | Qt::AlignVCenter, true);
     // bubble with floating shapes behind the filters
     {
         const QRect row = chipRect(0).united(chipRect(kChipCount - 1)).adjusted(-22, -6, 22, 6);
@@ -379,6 +388,7 @@ void HomeView::paintEvent(QPaintEvent*)
         const bool on = i == m_filter;
         box(p, chipRect(i), on ? 12 : 18, on ? kPrimary : (glow(Chip + i) > 0.5 ? kTonal : kCard));
         text(p, chipRect(i), chips[i], 14, on ? kOnPrimary : kMuted);
+        if (m_keyboardFocus == Chip + i) focusOutline(p, chipRect(i), 14);
     }
 
     const QColor colors[] = { kPrimary, Monet::tint(QColor("#efb8c8")), Monet::tint(QColor("#a8dab5")), Monet::tint(QColor("#f2c98a")), Monet::tint(QColor("#9ecaff")) };
@@ -400,6 +410,7 @@ void HomeView::paintEvent(QPaintEvent*)
         p.scale(kCardZoom, kCardZoom);
         const QRect d(0, 0, 218, 194);
         box(p, d, selected ? 44 : qRound(24 + 12 * g), selected ? kContainer : kCard);
+        if (m_keyboardFocus == Card + i) focusOutline(p, d, 24);
         // same floating shapes as the play button, clipped to the card
         QPainterPath clip;
         clip.addRoundedRect(d, selected ? 44 : 24, selected ? 44 : 24);
@@ -431,6 +442,7 @@ void HomeView::paintEvent(QPaintEvent*)
 
     const QRect a = accountRect();
     box(p, a, 36, kCard);
+    if (m_keyboardFocus == Account) focusOutline(p, a, 36);
     blob(p, { a.x() + 40.0, a.y() + 36.0 }, 24 + 3 * glow(Account), 9, kPrimary, m_time, 0.4);
     const QRect avatar(a.x() + 20, a.y() + 16, 40, 40);
     if (m_face.isNull()) {
@@ -445,14 +457,14 @@ void HomeView::paintEvent(QPaintEvent*)
         p.drawPixmap(avatar, m_face);
         p.restore();
     }
-    text(p, { a.x() + 78, a.y() + 14, 146, 24 }, m_player.isEmpty() ? tr("Sin cuenta") : m_player, 18, kText,
+    text(p, { a.x() + 78, a.y() + 14, 146, 24 }, m_player.isEmpty() ? tr("No account") : m_player, 18, kText,
          Qt::AlignLeft | Qt::AlignVCenter, true);
-    text(p, { a.x() + 78, a.y() + 40, 146, 20 }, m_player.isEmpty() ? tr("Toca para iniciar sesión") : tr("Jugador"), 13, kMuted,
+    text(p, { a.x() + 78, a.y() + 40, 146, 20 }, m_player.isEmpty() ? tr("Click to sign in") : tr("Player"), 13, kMuted,
          Qt::AlignLeft | Qt::AlignVCenter);
 
     const QRect d = downloadRect();
     box(p, d, 36, kCard);
-    text(p, { d.x() + 78, d.y() + 12, d.width() - 100, 24 }, m_status.isEmpty() ? tr("Sin descargas activas") : m_status, 15, kText,
+    text(p, { d.x() + 78, d.y() + 12, d.width() - 100, 24 }, m_status.isEmpty() ? tr("No active downloads") : m_status, 15, kText,
          Qt::AlignLeft | Qt::AlignVCenter);
 
     // drawn on a 250x88 design and shrunk to playRect()
@@ -470,6 +482,7 @@ void HomeView::paintEvent(QPaintEvent*)
     QPainterPath bubble;
     bubble.addRoundedRect(play, 30, 30);
     p.fillPath(bubble, ready ? kPrimary : kCard);
+    if (m_keyboardFocus == Play) focusOutline(p, play, 30);
     if (ready) {
         p.save();
         p.setClipPath(bubble);
@@ -485,7 +498,7 @@ void HomeView::paintEvent(QPaintEvent*)
     p.setPen(Qt::NoPen);
     p.setBrush(ready ? kPrimary : kMuted);
     p.drawPolygon(QPolygonF({ badge + QPointF(-7, -11), badge + QPointF(-7, 11), badge + QPointF(12, 0) }));
-    text(p, play.adjusted(90, 0, -10, 0), tr("Jugar"), 30, ready ? kOnPrimary : kMuted, Qt::AlignCenter, true);
+    text(p, play.adjusted(90, 0, -10, 0), tr("Play"), 30, ready ? kOnPrimary : kMuted, Qt::AlignCenter, true);
 }
 
 void HomeView::mouseMoveEvent(QMouseEvent* event)
