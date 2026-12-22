@@ -41,6 +41,9 @@
 #include <QLineEdit>
 #include <QListView>
 #include <QScrollBar>
+
+class QShowEvent;
+class QHideEvent;
 #include <functional>
 #include "VisualGroup.h"
 #include "ui/themes/CatPainter.h"
