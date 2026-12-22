@@ -29,6 +29,7 @@ class CatPainter : public QObject {
     CatPainter(const QString& path, QObject* parent = nullptr);
     virtual ~CatPainter() = default;
     void paint(QPainter*, const QRect&);
+    void setRunning(bool running);
 
    signals:
     void updateFrame();
