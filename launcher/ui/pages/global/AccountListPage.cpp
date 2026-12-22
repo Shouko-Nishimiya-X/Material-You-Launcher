@@ -41,6 +41,9 @@
 #include <QItemSelectionModel>
 #include <QMenu>
 #include <QPushButton>
+#include <QScrollArea>
+#include <QFrame>
+#include <QSizePolicy>
 
 #include <QDebug>
 
@@ -78,6 +81,40 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
     };
     for (const auto& [action, name] : icons)
         action->setIcon(QIcon::fromTheme(name));
+
+    // Keep the complete action rail reachable even when the settings dialog is
+    // short. QMainWindow toolbars clip overflow widgets on this embedded page,
+    // so host the vertical toolbar in a dedicated scroll area instead.
+    removeToolBar(ui->toolBar);
+    ui->toolBar->setOrientation(Qt::Vertical);
+    ui->toolBar->setMinimumWidth(qMax(220, ui->toolBar->sizeHint().width()));
+    ui->toolBar->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    int visibleActions = 0;
+    int separators = 0;
+    for (const auto* action : ui->toolBar->actions()) {
+        if (!action->isVisible())
+            continue;
+        if (action->isSeparator())
+            ++separators;
+        else
+            ++visibleActions;
+    }
+    const int naturalActionHeight = visibleActions * 38 + separators * 10 + 16;
+    ui->toolBar->adjustSize();
+    ui->toolBar->setMinimumHeight(qMax(ui->toolBar->sizeHint().height(), naturalActionHeight));
+
+    auto* actionsScrollArea = new QScrollArea(this);
+    actionsScrollArea->setObjectName(QStringLiteral("accountActionsScrollArea"));
+    actionsScrollArea->setFrameShape(QFrame::NoFrame);
+    actionsScrollArea->setWidgetResizable(true);
+    actionsScrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    actionsScrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    actionsScrollArea->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Expanding);
+    actionsScrollArea->setMinimumWidth(ui->toolBar->minimumWidth() + 20);
+    actionsScrollArea->setMaximumWidth(ui->toolBar->minimumWidth() + 20);
+    actionsScrollArea->setWidget(ui->toolBar);
+    ui->horizontalLayout->addWidget(actionsScrollArea);
+
     ui->listView->setEmptyString(
         tr("Welcome!\n"
            "If you're new here, you can select the \"Add Microsoft\" button to link your Microsoft account."));
