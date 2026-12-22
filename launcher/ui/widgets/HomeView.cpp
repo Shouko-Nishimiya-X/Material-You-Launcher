@@ -270,7 +270,7 @@ int HomeView::hitTest(const QPoint& p) const
     if (card >= 0) {
         const auto items = visibleItems();
         const bool selected = items[card] == m_selection->currentIndex();
-        const bool hovered = m_hover == Card + card;
+        const bool hovered = m_hoverCard == card;
         return (selected || hovered) && menuRect(cardRect(card)).contains(p) ? int(CardMenu) : Card + card;
     }
     if (QRect(24, 24, 64, 56).contains(p))
@@ -431,7 +431,7 @@ void HomeView::paintEvent(QPaintEvent*)
         index.data(Qt::DecorationRole).value<QIcon>().paint(&p, QRect(center - QPoint(27, 27), QSize(54, 54)));
         text(p, { d.x() + 12, d.y() + 136, d.width() - 24, 26 }, index.data().toString(), 20, kText, Qt::AlignCenter, true);
         text(p, { d.x() + 12, d.y() + 164, d.width() - 24, 20 }, m_cache.value(index), 15, kMuted);
-        if (selected || m_hover == Card + i || m_hover == CardMenu) {
+        if (selected || m_hoverCard == i) {
             const QRect menu = QRect(d.right() - 46, 10, 36, 36);
             box(p, menu, 18, m_hover == CardMenu ? kTonal : kContainer);
             p.translate(menu.center());
@@ -507,13 +507,16 @@ void HomeView::paintEvent(QPaintEvent*)
 
 void HomeView::mouseMoveEvent(QMouseEvent* event)
 {
-    m_hover = hitTest((event->position() / m_scale).toPoint());
+    const QPoint pos = (event->position() / m_scale).toPoint();
+    m_hoverCard = cardAt(pos);
+    m_hover = hitTest(pos);
     setCursor(m_hover >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
 }
 
 void HomeView::leaveEvent(QEvent*)
 {
     m_hover = m_pressed = -1;
+    m_hoverCard = -1;
 }
 
 void HomeView::mousePressEvent(QMouseEvent* event)
