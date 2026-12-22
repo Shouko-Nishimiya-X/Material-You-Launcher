@@ -57,6 +57,12 @@
 AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new Ui::AccountListPage)
 {
     ui->setupUi(this);
+    // The account actions are displayed in a vertical rail on the right. Keep
+    // enough room for icon + translated label instead of letting QToolBar
+    // compress buttons until some of them look invisible.
+    ui->toolBar->setMinimumWidth(200);
+    ui->toolBar->setIconSize(QSize(18, 18));
+    ui->toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     // the downloaded translations do not include these two actions
     if (APPLICATION->settings()->get("Language").toString().startsWith("es")) {
         ui->actionAddElyby->setText("Añadir Ely.by");
@@ -68,6 +74,7 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
         { ui->actionAddMicrosoft, "new" },   { ui->actionAddOffline, "new" },   { ui->actionAddElyby, "new" },
         { ui->actionAddCustom, "new" },      { ui->actionRefresh, "refresh" },  { ui->actionRemove, "delete" },
         { ui->actionSetDefault, "star" },    { ui->actionNoDefault, "accounts" }, { ui->actionManageSkins, "resourcepacks" },
+        { ui->actionMoveUp, "go-up" },       { ui->actionMoveDown, "go-down" },
     };
     for (const auto& [action, name] : icons)
         action->setIcon(QIcon::fromTheme(name));
