@@ -3,6 +3,9 @@
 #include <QContextMenuEvent>
 #include <QCryptographicHash>
 #include <QToolButton>
+#include <QToolTip>
+#include <QFontMetrics>
+#include <QEvent>
 #include <QEnterEvent>
 #include <QPainter>
 #include <QStyleOptionToolButton>
@@ -71,6 +74,20 @@ class ActionButton : public QToolButton {
     }
 
    protected:
+    bool event(QEvent* event) override
+    {
+        if (event->type() == QEvent::ToolTip && !toolTip().isEmpty()) {
+            const QFontMetrics metrics(QToolTip::font());
+            const int tooltipWidth = metrics.horizontalAdvance(toolTip()) + 24;
+            QPoint position = mapToGlobal(QPoint(0, height() / 2));
+            position.rx() -= tooltipWidth + 8;
+            position.ry() -= metrics.height() / 2;
+            QToolTip::showText(position, toolTip(), this, rect(), 3000);
+            return true;
+        }
+        return QToolButton::event(event);
+    }
+
     void enterEvent(QEnterEvent* event) override
     {
         animateHover(1.0);
