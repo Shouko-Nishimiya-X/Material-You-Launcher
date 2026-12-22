@@ -35,15 +35,65 @@
  */
 #include "ITheme.h"
 #include <QDir>
+#include <QPainter>
+#include <QPainterPath>
 #include <QStyleFactory>
+#include <QStyleOption>
 #include "Application.h"
 #include "HintOverrideProxyStyle.h"
 #include "rainbow.h"
 
+
+namespace {
+class ExpressiveIndicatorStyle final : public HintOverrideProxyStyle {
+   public:
+    explicit ExpressiveIndicatorStyle(QStyle* base) : HintOverrideProxyStyle(base) {}
+
+    void drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* painter,
+                       const QWidget* widget = nullptr) const override
+    {
+        if (element != PE_IndicatorCheckBox && element != PE_IndicatorRadioButton) {
+            HintOverrideProxyStyle::drawPrimitive(element, option, painter, widget);
+            return;
+        }
+
+        const bool checked = option->state.testFlag(State_On);
+        const bool enabled = option->state.testFlag(State_Enabled);
+        const QRectF rect = QRectF(option->rect).adjusted(1.5, 1.5, -1.5, -1.5);
+        const QColor accent = option->palette.color(QPalette::Highlight);
+        const QColor outline = option->palette.color(QPalette::ButtonText);
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing);
+        painter->setOpacity(enabled ? 1.0 : 0.48);
+
+        QPen border(checked ? accent : outline, 1.8);
+        painter->setPen(border);
+        painter->setBrush(checked ? accent : Qt::NoBrush);
+        painter->drawRoundedRect(rect, element == PE_IndicatorRadioButton ? rect.width() / 2.0 : 5.0,
+                                 element == PE_IndicatorRadioButton ? rect.height() / 2.0 : 5.0);
+
+        if (checked) {
+            QPainterPath tick;
+            tick.moveTo(rect.left() + rect.width() * 0.23, rect.top() + rect.height() * 0.52);
+            tick.lineTo(rect.left() + rect.width() * 0.43, rect.top() + rect.height() * 0.70);
+            tick.lineTo(rect.left() + rect.width() * 0.78, rect.top() + rect.height() * 0.32);
+            painter->setPen(QPen(option->palette.color(QPalette::HighlightedText), 1.9,
+                                 Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawPath(tick);
+        }
+        painter->restore();
+    }
+};
+} // namespace
+
 void ITheme::apply(bool)
 {
     APPLICATION->setStyleSheet(QString());
-    QApplication::setStyle(new HintOverrideProxyStyle(QStyleFactory::create(qtTheme())));
+    auto* baseStyle = QStyleFactory::create(qtTheme());
+    QApplication::setStyle(id() == "m3-expressive" ? static_cast<QStyle*>(new ExpressiveIndicatorStyle(baseStyle))
+                                                    : static_cast<QStyle*>(new HintOverrideProxyStyle(baseStyle)));
     QApplication::setPalette(colorScheme());
     APPLICATION->setStyleSheet(appStyleSheet());
     QDir::setSearchPaths("theme", searchPaths());
