@@ -56,21 +56,21 @@ configure_file(${Launcher_AppID}.mime.xml ${Launcher_AppID}.xml COPYONLY)
 if(MSVC)
     set(Launcher_MSVC_Redist_NSIS_Section [=[
 !ifdef haveNScurl
-Section "Visual Studio Runtime"
+Section "$(INSTALLER_VC_RUNTIME)"
     Var /GLOBAL vc_redist_exe
     ${If} ${IsNativeARM64}
         StrCpy $vc_redist_exe "vc_redist.arm64.exe"
     ${Else}
         StrCpy $vc_redist_exe "vc_redist.x64.exe"
     ${EndIf}
-    DetailPrint 'Downloading Microsoft Visual C++ Redistributable...'
+    DetailPrint "$(INSTALLER_VC_REDIST_DOWNLOADING)"
     NScurl::http GET "https://aka.ms/vs/17/release/$vc_redist_exe" "$INSTDIR\vc_redist\$vc_redist_exe" /INSIST /CANCEL /Zone.Identifier /END
     Pop $0
     ${If} $0 == "OK"
-        DetailPrint "Download successful"
+        DetailPrint "$(INSTALLER_VC_REDIST_SUCCESS)"
         ExecWait "$INSTDIR\vc_redist\$vc_redist_exe /install /passive /norestart"
     ${Else}
-        DetailPrint "Download failed with error $0"
+        DetailPrint "$(INSTALLER_VC_REDIST_FAILED)"
     ${EndIf}
 SectionEnd
 !endif
