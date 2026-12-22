@@ -184,7 +184,9 @@ runs:
         $workspace = $env:GITHUB_WORKSPACE
         $installDir = Join-Path $workspace $env:INSTALL_DIR
         $classicInstaller = Join-Path $workspace "MaterialMinecraftLauncher-Setup.exe"
+        $stagedInstaller = Join-Path $installDir "MaterialMinecraftLauncher-Setup.exe"
         $wrapperScript = Join-Path $workspace "$($env:BUILD_DIR)/program_info/win_setup_ui.nsi"
+        $wrapperOutput = Join-Path $workspace "MaterialMinecraftLauncher-Installer.exe"
 
         if (!(Test-Path -LiteralPath $classicInstaller -PathType Leaf)) {
           throw "Classic installer was not generated: $classicInstaller"
@@ -192,16 +194,27 @@ runs:
         if (!(Test-Path -LiteralPath $wrapperScript -PathType Leaf)) {
           throw "Material installer script was not generated: $wrapperScript"
         }
+        if (!(Test-Path -LiteralPath $installDir -PathType Container)) {
+          throw "Install directory does not exist: $installDir"
+        }
+
+        # NSIS File inputs are resolved from the current working directory when -NOCD is used.
+        # Stage the classic installer beside the runtime files before building the wrapper.
+        Copy-Item -LiteralPath $classicInstaller -Destination $stagedInstaller -Force
 
         Push-Location $installDir
         try {
           makensis -NOCD $wrapperScript
           if ($LASTEXITCODE -ne 0) {
-            exit $LASTEXITCODE
+            throw "NSIS failed to build the Material installer (exit code $LASTEXITCODE)."
           }
         }
         finally {
           Pop-Location
+        }
+
+        if (!(Test-Path -LiteralPath $wrapperOutput -PathType Leaf)) {
+          throw "Material installer output was not created: $wrapperOutput"
         }
 
     - name: Upload binary zip
