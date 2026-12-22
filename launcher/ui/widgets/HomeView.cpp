@@ -43,7 +43,7 @@ QRect scaled(const QRect& r, double scale) { return { qRound(r.x() * scale), qRo
 // Rotating shape that slowly morphs between two lobe counts
 void blob(QPainter& p, QPointF c, double radius, int lobes, const QColor& color, double time = 0, double speed = 0)
 {
-    const double phase = 0.5 + 0.5 * qSin(time * 0.22);
+    const double phase = 0.5 + 0.5 * qSin(time * 0.72);
     const double t = phase * phase * (3.0 - 2.0 * phase);
     const double spin = time * speed;
     const int other = lobes > 6 ? lobes - 4 : lobes + 4;
@@ -265,13 +265,13 @@ void HomeView::animate()
     if (m_hover >= 0 && !m_glow.contains(m_hover))
         m_glow.insert(m_hover, 0);
     for (auto it = m_glow.begin(); it != m_glow.end(); ++it)
-        it.value() += ((it.key() == m_hover ? 1.0 : 0.0) - it.value()) * 0.14;
-    m_press += ((m_pressed == Play ? 1.0 : 0.0) - m_press) * 0.35;
-    m_filterPosition += (m_filter - m_filterPosition) * 0.24;
+        it.value() += ((it.key() == m_hover ? 1.0 : 0.0) - it.value()) * 0.25;
+    m_press += ((m_pressed == Play ? 1.0 : 0.0) - m_press) * 0.42;
+    m_filterPosition += (m_filter - m_filterPosition) * 0.40;
     if (qAbs(m_filter - m_filterPosition) < 0.01)
         m_filterPosition = m_filter;
-    m_filterBounce *= 0.78;
-    m_enter += (1.0 - m_enter) * 0.16;
+    m_filterBounce *= 0.70;
+    m_enter += (1.0 - m_enter) * 0.23;
     const int delta = m_scrollTarget - m_scroll;
     m_scroll += qAbs(delta) < 4 ? delta : delta / 4;
     update();
@@ -370,7 +370,7 @@ void HomeView::paintEvent(QPaintEvent*)
     const QStringList chips = chipLabels();
     for (int i = 0; i < kNavCount; ++i) {
         const QRect r = navRect(i);
-        // Keep navigation shapes still; hover only changes size and colour gently.
+        // Restore the rotating, morphing expressive forms on the navigation rail.
         const QPointF c(r.x() + 48.0, r.y() + 22.0);
         const int lobes[] = { 9, 4, 8, 5, 10, 6 };
         const bool current = i == 0;
@@ -382,10 +382,11 @@ void HomeView::paintEvent(QPaintEvent*)
             base.greenF() + (target.greenF() - base.greenF()) * h,
             base.blueF() + (target.blueF() - base.blueF()) * h,
             base.alphaF() + (target.alphaF() - base.alphaF()) * h);
-        blob(p, c, 21 + 2 * h, lobes[i], navColor, 0, 0);
+        blob(p, c, 21 + 3 * h, lobes[i], navColor, m_time,
+             (i % 2 ? -1.0 : 1.0) * (current ? 1.05 : 0.55 + 0.75 * h));
         p.save();
         p.translate(c);
-        p.scale(1 + 0.04 * h, 1 + 0.04 * h);
+        p.scale(1 + 0.07 * h, 1 + 0.07 * h);
         icon(p, i, { 0, 0 }, current ? kOnPrimary : kText);
         p.restore();
         text(p, QRectF(static_cast<qreal>(r.x()), static_cast<qreal>(r.y() + 46), static_cast<qreal>(r.width()), 20.0), navLabels[i], 13, kText, Qt::AlignCenter, i == 0);
@@ -432,7 +433,7 @@ void HomeView::paintEvent(QPaintEvent*)
             kMuted.redF() + (kOnPrimary.redF() - kMuted.redF()) * selected,
             kMuted.greenF() + (kOnPrimary.greenF() - kMuted.greenF()) * selected,
             kMuted.blueF() + (kOnPrimary.blueF() - kMuted.blueF()) * selected);
-        text(p, chipRect(i), chips[i], 14, labelColor);
+        text(p, chipRect(i), chips[i], qRound(14 + 1.5 * selected), labelColor);
         if (m_keyboardFocus == Chip + i) focusOutline(p, chipRect(i), 14);
     }
 
