@@ -16,6 +16,9 @@ OutFile "../MaterialMinecraftLauncher-Setup.exe"
 !define MUI_ICON "../@Launcher_Branding_ICO@"
 
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\@Launcher_CommonName@"
+!define MUI_LANGDLL_REGISTRY_ROOT HKCU
+!define MUI_LANGDLL_REGISTRY_KEY "Software\@Launcher_CommonName@"
+!define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
 
 ;--------------------------------
 
@@ -103,6 +106,84 @@ OutFile "../MaterialMinecraftLauncher-Setup.exe"
 !insertmacro MUI_LANGUAGE "Corsican"
 !insertmacro MUI_LANGUAGE "Tatar"
 !insertmacro MUI_LANGUAGE "Hindi"
+
+!insertmacro MUI_RESERVEFILE_LANGDLL
+
+; Every bundled NSIS language keeps an English fallback; Spanish variants get native labels.
+!macro DEFINE_INSTALLER_LANGSTRING NAME ENGLISH SPANISH
+  LangString ${NAME} ${LANG_ENGLISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_FRENCH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_GERMAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_SIMPCHINESE} "${ENGLISH}"
+  LangString ${NAME} ${LANG_TRADCHINESE} "${ENGLISH}"
+  LangString ${NAME} ${LANG_JAPANESE} "${ENGLISH}"
+  LangString ${NAME} ${LANG_KOREAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ITALIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_DUTCH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_DANISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_SWEDISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_NORWEGIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_NORWEGIANNYNORSK} "${ENGLISH}"
+  LangString ${NAME} ${LANG_FINNISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_GREEK} "${ENGLISH}"
+  LangString ${NAME} ${LANG_RUSSIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_PORTUGUESE} "${ENGLISH}"
+  LangString ${NAME} ${LANG_PORTUGUESEBR} "${ENGLISH}"
+  LangString ${NAME} ${LANG_POLISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_UKRAINIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_CZECH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_SLOVAK} "${ENGLISH}"
+  LangString ${NAME} ${LANG_CROATIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_BULGARIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_HUNGARIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_THAI} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ROMANIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_LATVIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_MACEDONIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ESTONIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_TURKISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_LITHUANIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_SLOVENIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_SERBIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_SERBIANLATIN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ARABIC} "${ENGLISH}"
+  LangString ${NAME} ${LANG_FARSI} "${ENGLISH}"
+  LangString ${NAME} ${LANG_HEBREW} "${ENGLISH}"
+  LangString ${NAME} ${LANG_INDONESIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_MONGOLIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_LUXEMBOURGISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ALBANIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_BRETON} "${ENGLISH}"
+  LangString ${NAME} ${LANG_BELARUSIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ICELANDIC} "${ENGLISH}"
+  LangString ${NAME} ${LANG_MALAY} "${ENGLISH}"
+  LangString ${NAME} ${LANG_BOSNIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_KURDISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_IRISH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_UZBEK} "${ENGLISH}"
+  LangString ${NAME} ${LANG_GALICIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_AFRIKAANS} "${ENGLISH}"
+  LangString ${NAME} ${LANG_CATALAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ESPERANTO} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ASTURIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_BASQUE} "${ENGLISH}"
+  LangString ${NAME} ${LANG_PASHTO} "${ENGLISH}"
+  LangString ${NAME} ${LANG_SCOTSGAELIC} "${ENGLISH}"
+  LangString ${NAME} ${LANG_GEORGIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_VIETNAMESE} "${ENGLISH}"
+  LangString ${NAME} ${LANG_WELSH} "${ENGLISH}"
+  LangString ${NAME} ${LANG_ARMENIAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_CORSICAN} "${ENGLISH}"
+  LangString ${NAME} ${LANG_TATAR} "${ENGLISH}"
+  LangString ${NAME} ${LANG_HINDI} "${ENGLISH}"
+  LangString ${NAME} ${LANG_SPANISH} "${SPANISH}"
+  LangString ${NAME} ${LANG_SPANISHINTERNATIONAL} "${SPANISH}"
+!macroend
+
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_UNINSTALL_FAILURE "The previous version could not be uninstalled. Continue anyway?" "No se pudo desinstalar la versión anterior. ¿Deseas continuar de todos modos?"
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_START_MENU "Start Menu Shortcut" "Acceso directo en el menú Inicio"
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_DESKTOP "Desktop Shortcut" "Acceso directo en el escritorio"
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_SHELL_ASSOC "Shell Association (Open-With dialog)" "Asociar tipos de archivo (diálogo Abrir con)"
 
 ;--------------------------------
 
@@ -342,7 +423,7 @@ Section "" UninstallPrevious
   ${If} $0 != ""
       !insertmacro RunUninstall $0 $0
       ${If} $0 <> 0
-          MessageBox MB_YESNO|MB_ICONSTOP "Failed to uninstall, continue anyway?" /SD IDYES IDYES +2
+          MessageBox MB_YESNO|MB_ICONSTOP "$(INSTALLER_UNINSTALL_FAILURE)" /SD IDYES IDYES +2
               Abort
       ${EndIf}
   ${EndIf}
@@ -433,13 +514,13 @@ SectionEnd
 
 @Launcher_MSVC_Redist_NSIS_Section@
 
-Section "Start Menu Shortcut" SM_SHORTCUTS
+Section "$(INSTALLER_START_MENU)" SM_SHORTCUTS
 
   CreateShortcut "$SMPROGRAMS\@Launcher_DisplayName@.lnk" "$INSTDIR\@Launcher_APP_BINARY_NAME@.exe" "" "$INSTDIR\@Launcher_APP_BINARY_NAME@.exe" 0
 
 SectionEnd
 
-Section /o "Desktop Shortcut" DESKTOP_SHORTCUTS
+Section /o "$(INSTALLER_DESKTOP)" DESKTOP_SHORTCUTS
 
   CreateShortcut "$DESKTOP\@Launcher_DisplayName@.lnk" "$INSTDIR\@Launcher_APP_BINARY_NAME@.exe" "" "$INSTDIR\@Launcher_APP_BINARY_NAME@.exe" 0
 
@@ -453,7 +534,7 @@ SectionEnd
 !define APPNAME "@Launcher_DisplayName@"
 !define APPCMDTEXT "@Launcher_DisplayName@"
 
-Section /o "Shell Association (Open-With dialog)" SHELL_ASSOC
+Section /o "$(INSTALLER_SHELL_ASSOC)" SHELL_ASSOC
 
   !insertmacro APP_SETUP `${APPDESCRIPTION}` `${APPICON}` `${APPID}` `${APPCMDTEXT}` `${APPEXE}` `${APPCMDTEXT}` '$INSTDIR\${APPEXE} -I "%1"'
 
@@ -512,10 +593,15 @@ SectionEnd
 ; Extra command line parameters
 
 Function .onInit
+!insertmacro MUI_LANGDLL_DISPLAY
 ${GetParameters} $R0
 ${GetOptions} $R0 "/NoShortcuts" $R1
 ${IfNot} ${Errors}
   !insertmacro UnselectSection ${SM_SHORTCUTS}
   !insertmacro UnselectSection ${DESKTOP_SHORTCUTS}
 ${EndIf}
+FunctionEnd
+
+Function un.onInit
+  !insertmacro MUI_UNGETLANGUAGE
 FunctionEnd
