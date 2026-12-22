@@ -241,7 +241,15 @@ void ThemeManager::setApplicationTheme(const QString& name, bool initial)
 void ThemeManager::applyCurrentlySelectedTheme(bool initial)
 {
     auto* settings = APPLICATION->settings();
-    setIconTheme(settings->get("IconTheme").toString());
+    QString iconTheme = settings->get("IconTheme").toString();
+    if (!isValidIconTheme(iconTheme)) {
+        // Migrate saved selections from removed legacy packs to a supported modern pack.
+        iconTheme = isValidIconTheme("fluent_dark") ? QString("fluent_dark") : (m_icons.empty() ? QString() : m_icons.begin()->first);
+        if (!iconTheme.isEmpty())
+            settings->set("IconTheme", iconTheme);
+    }
+    if (!iconTheme.isEmpty())
+        setIconTheme(iconTheme);
     themeDebugLog() << "<> Icon theme set.";
     auto applicationTheme = settings->get("ApplicationTheme").toString();
     if (applicationTheme == "") {
@@ -261,7 +269,10 @@ QString ThemeManager::getCatPack(const QString& catName)
     }
     themeWarningLog() << "Tried to get invalid catPack:" << catName;
 
-    return m_catPacks.begin()->second->path();
+    const auto fallback = m_catPacks.find("rory");
+    if (fallback != m_catPacks.end())
+        return fallback->second->path();
+    return m_catPacks.empty() ? QString() : m_catPacks.begin()->second->path();
 }
 
 QString ThemeManager::addCatPack(std::unique_ptr<CatPack> catPack)
