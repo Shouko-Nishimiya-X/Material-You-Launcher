@@ -20,8 +20,8 @@ QColor kBg("#141218"), kPanel("#1d1b20"), kCard("#2b2930"), kTonal("#4a4458"), k
     kOnPrimary("#381e72"), kText("#e6e0e9"), kMuted("#cac4d0");
 constexpr int kChipCount = 4;
 constexpr int kNavCount = 6;
-const QStringList chipLabels() { return { QObject::tr("All"), QObject::tr("Fabric"), QObject::tr("Forge"), QObject::tr("Vanilla") }; }
-const QStringList navigationLabels() { return { QObject::tr("Home"), QObject::tr("Mods"), QObject::tr("Accounts"), QObject::tr("News"), QObject::tr("Settings"), QObject::tr("More") }; }
+const QStringList chipLabels() { return { QCoreApplication::translate("HomeView", "All"), QCoreApplication::translate("HomeView", "Fabric"), QCoreApplication::translate("HomeView", "Forge"), QCoreApplication::translate("HomeView", "Vanilla") }; }
+const QStringList navigationLabels() { return { QCoreApplication::translate("HomeView", "Home"), QCoreApplication::translate("HomeView", "Mods"), QCoreApplication::translate("HomeView", "Accounts"), QCoreApplication::translate("HomeView", "News"), QCoreApplication::translate("HomeView", "Settings"), QCoreApplication::translate("HomeView", "More") }; }
 const QStringList kFilterKeys{ QString(), "Fabric", "Forge", "Vanilla" };
 constexpr int kW = 181, kH = 161, kGap = 16;
 // cards are drawn on a 218x194 design and shrunk to fit kW x kH
@@ -141,6 +141,8 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     setAccessibleDescription(tr("Launcher home. Use Tab and arrow keys to navigate controls."));
     setMouseTracking(true);
     m_clock.start();
+    if (window())
+        window()->installEventFilter(this);
     m_frameTimer = new QTimer(this);
     m_frameTimer->setTimerType(Qt::CoarseTimer);
     connect(m_frameTimer, &QTimer::timeout, this, &HomeView::animate);
@@ -563,6 +565,20 @@ void HomeView::wheelEvent(QWheelEvent* event)
     const int count = visibleItems().size();
     const int bottom = count ? cardRect(count - 1).bottom() + m_scroll : 0;
     m_scrollTarget = qBound(0, m_scrollTarget - event->angleDelta().y() / 2, qMax(0, bottom - gridRect().bottom()));
+}
+
+bool HomeView::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == window()) {
+        if (event->type() == QEvent::WindowDeactivate) {
+            if (m_frameTimer) m_frameTimer->stop();
+            if (m_pollTimer) m_pollTimer->stop();
+        } else if (event->type() == QEvent::WindowActivate && isVisible()) {
+            if (m_frameTimer) m_frameTimer->start(30);
+            if (m_pollTimer) m_pollTimer->start();
+        }
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 bool HomeView::event(QEvent* event)
