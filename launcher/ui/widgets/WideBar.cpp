@@ -19,9 +19,12 @@ class ActionButton : public QToolButton {
         : QToolButton(parent), m_action(action), m_use_default_action(use_default_action)
     {
         setMinimumWidth(0);
-        setMinimumHeight(34);
-        setMaximumHeight(42);
-        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        setMinimumHeight(32);
+        setMaximumHeight(38);
+        // Keep the natural width of the label in vertical toolbars. Expanding
+        // with a zero minimum width allowed QMainWindow to compress actions
+        // until their text (and icon-only actions) became effectively hidden.
+        setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
         setAutoRaise(true);
         setAttribute(Qt::WA_Hover);
         setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
@@ -61,6 +64,9 @@ class ActionButton : public QToolButton {
             setToolTip(m_action->toolTip());
             setHidden(!m_action->isVisible());
         }
+        // Recompute the minimum width after the action text and icon are applied.
+        // This also runs after language changes, so translated labels remain visible.
+        setMinimumWidth(sizeHint().width());
         setFocusPolicy(Qt::NoFocus);
     }
 
