@@ -79,6 +79,7 @@ class HomeView : public QWidget {
     double m_time = 0;
     QElapsedTimer m_clock;
     QTimer* m_frameTimer = nullptr;
+    QTimer* m_pollTimer = nullptr;
     int m_keyboardFocus = -1;
     double m_scale = 0.8;
 };
