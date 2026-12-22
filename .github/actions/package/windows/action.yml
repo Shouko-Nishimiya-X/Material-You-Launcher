@@ -177,6 +177,9 @@ runs:
 
     - name: Package Material installer
       shell: pwsh
+      env:
+        BUILD_DIR: build
+        INSTALL_DIR: install
       run: |
         cd ${{ env.INSTALL_DIR }}
         makensis -NOCD "${{ github.workspace }}/${{ env.BUILD_DIR }}/program_info/win_setup_ui.nsi"
