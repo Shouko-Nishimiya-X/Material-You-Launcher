@@ -195,6 +195,10 @@ VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "@Launcher_DisplayName@ 
 VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "@Launcher_Copyright@"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "@Launcher_VERSION_NAME4@"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" "@Launcher_VERSION_NAME4@"
+VIAddVersionKey /LANG=${LANG_SPANISH} "ProductName" "@Launcher_DisplayName@"
+VIAddVersionKey /LANG=${LANG_SPANISH} "FileDescription" "@Launcher_DisplayName@ - Instalador"
+VIAddVersionKey /LANG=${LANG_SPANISHINTERNATIONAL} "ProductName" "@Launcher_DisplayName@"
+VIAddVersionKey /LANG=${LANG_SPANISHINTERNATIONAL} "FileDescription" "@Launcher_DisplayName@ - Instalador"
 
 ;--------------------------------
 ; Conditional comp with file exist
