@@ -141,9 +141,12 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     m_indicator->hide();
     m_bar->setTextVisible(false);
     m_bar->setValue(0);
-    auto* poll = new QTimer(this);
-    connect(poll, &QTimer::timeout, this, &HomeView::pollDownload);
-    poll->start(150);
+    m_pollTimer = new QTimer(this);
+    m_pollTimer->setTimerType(Qt::CoarseTimer);
+    connect(m_pollTimer, &QTimer::timeout, this, &HomeView::pollDownload);
+    m_pollTimer->setInterval(500);
+    if (isVisible())
+        m_pollTimer->start();
     setFocusPolicy(Qt::StrongFocus);
     m_search->setPlaceholderText(tr("Search instances…"));
     m_search->setAccessibleName(tr("Search instances"));
@@ -532,7 +535,6 @@ void HomeView::mouseReleaseEvent(QMouseEvent* event)
     else if (hit >= Chip && hit < Chip + kChipCount) {
         m_filter = hit - Chip;
         m_scroll = m_scrollTarget = 0;
-        m_enter = 0;
         update();
     }
 }
@@ -550,10 +552,93 @@ void HomeView::wheelEvent(QWheelEvent* event)
     m_scrollTarget = qBound(0, m_scrollTarget - event->angleDelta().y() / 2, qMax(0, bottom - gridRect().bottom()));
 }
 
+bool HomeView::event(QEvent* event)
+{
+    const QEvent::Type type = event->type();
+    const bool result = QWidget::event(event);
+    if (m_frameTimer) {
+        if (type == QEvent::Hide || type == QEvent::WindowDeactivate) {
+            m_frameTimer->stop();
+            if (m_pollTimer)
+                m_pollTimer->stop();
+        } else if (type == QEvent::Show || type == QEvent::WindowActivate) {
+            if (isVisible() && window()->isActiveWindow()) {
+                m_frameTimer->start(30);
+                if (m_pollTimer)
+                    m_pollTimer->start();
+            }
+        }
+    }
+    return result;
+}
+
 void HomeView::keyPressEvent(QKeyEvent* event)
 {
-    if ((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) && m_selection->currentIndex().isValid())
-        emit playRequested();
-    else
-        QWidget::keyPressEvent(event);
+    const auto items = visibleItems();
+    if (event->key() == Qt::Key_Tab || event->key() == Qt::Key_Backtab) {
+        QList<int> targets{ Add };
+        for (int i = 1; i < kNavCount; ++i)
+            targets << Nav + i;
+        for (int i = 0; i < kChipCount; ++i)
+            targets << Chip + i;
+        targets << Account;
+        for (int i = 0; i < items.size(); ++i)
+            targets << Card + i;
+        targets << Play;
+        int current = targets.indexOf(m_keyboardFocus);
+        const int step = event->key() == Qt::Key_Backtab ? -1 : 1;
+        current = (current + step + targets.size()) % targets.size();
+        m_keyboardFocus = targets[current];
+        if (m_keyboardFocus >= Card && m_keyboardFocus < Card + items.size())
+            m_selection->setCurrentIndex(items[m_keyboardFocus - Card], QItemSelectionModel::ClearAndSelect);
+        update();
+        event->accept();
+        return;
+    }
+
+    if (m_keyboardFocus >= Card && m_keyboardFocus < Card + items.size()
+        && (event->key() == Qt::Key_Left || event->key() == Qt::Key_Right
+            || event->key() == Qt::Key_Up || event->key() == Qt::Key_Down)) {
+        const int current = m_keyboardFocus - Card;
+        const int columns = qMax(1, (gridRect().width() + kGap) / (kW + kGap));
+        int next = current;
+        if (event->key() == Qt::Key_Left) next = qMax(0, current - 1);
+        if (event->key() == Qt::Key_Right) next = qMin(items.size() - 1, current + 1);
+        if (event->key() == Qt::Key_Up) next = qMax(0, current - columns);
+        if (event->key() == Qt::Key_Down) next = qMin(items.size() - 1, current + columns);
+        m_keyboardFocus = Card + next;
+        m_selection->setCurrentIndex(items[next], QItemSelectionModel::ClearAndSelect);
+        update();
+        event->accept();
+        return;
+    }
+
+    if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter || event->key() == Qt::Key_Space) {
+        const int hit = m_keyboardFocus;
+        if (hit == Add) emit addRequested();
+        else if (hit == Account) emit navRequested(2, mapToGlobal(accountRect().center()));
+        else if (hit == Play && m_selection->currentIndex().isValid()) emit playRequested();
+        else if (hit > Nav && hit < Nav + kNavCount)
+            emit navRequested(hit - Nav, mapToGlobal(navRect(hit - Nav).center()));
+        else if (hit >= Chip && hit < Chip + kChipCount) {
+            m_filter = hit - Chip;
+            m_scroll = m_scrollTarget = 0;
+            update();
+        } else if (hit >= Card && hit < Card + items.size()) {
+            m_selection->setCurrentIndex(items[hit - Card], QItemSelectionModel::ClearAndSelect);
+            emit playRequested();
+        } else if (m_selection->currentIndex().isValid()) {
+            emit playRequested();
+        }
+        event->accept();
+        return;
+    }
+
+    if (event->key() == Qt::Key_Escape) {
+        m_keyboardFocus = -1;
+        update();
+        event->accept();
+        return;
+    }
+    QWidget::keyPressEvent(event);
 }
