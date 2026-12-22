@@ -53,7 +53,6 @@
 #include <QPixmap>
 #include <QRandomGenerator>
 #include <QScrollBar>
-#include <QThreadPool>
 #include <QTimer>
 #include <QtMath>
 
@@ -511,11 +510,12 @@ void InstanceView::setPaintSnow(bool visible)
     m_snowTimer = nullptr;
 
     if (visible) {
-        // Create a timer to update the snow positions every 16 milliseconds
+        // Snow state and painting are UI-owned; update them on the GUI thread only.
         m_snowTimer = new QTimer(this);
-        m_snowTimer->start(33);
-        connect(m_snowTimer, &QTimer::timeout, this,
-                [this] { QThreadPool::globalInstance()->start([this] { this->updateSnowflakesPosition(); }); });
+        m_snowTimer->setTimerType(Qt::CoarseTimer);
+        m_snowTimer->setInterval(33);
+        connect(m_snowTimer, &QTimer::timeout, this, [this] { updateSnowflakesPosition(); });
+        m_snowTimer->start();
 
     } else {
         // Clear the snowflakes vector
