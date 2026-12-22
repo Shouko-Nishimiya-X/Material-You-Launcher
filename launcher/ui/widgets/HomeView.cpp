@@ -208,6 +208,7 @@ void HomeView::setCatVisible(bool visible)
         if (!path.isEmpty()) {
             m_catPainter = new CatPainter(path, this);
             connect(m_catPainter, &CatPainter::updateFrame, this, [this] { update(); });
+            m_catPainter->setRunning(isVisible() && window() && window()->isActiveWindow());
         }
     }
     update();
@@ -757,10 +758,12 @@ bool HomeView::eventFilter(QObject* watched, QEvent* event)
         if (event->type() == QEvent::WindowDeactivate) {
             if (m_frameTimer) m_frameTimer->stop();
             if (m_pollTimer) m_pollTimer->stop();
+            if (m_catPainter) m_catPainter->setRunning(false);
             syncSnowTimer();
         } else if (event->type() == QEvent::WindowActivate && isVisible()) {
             if (m_frameTimer) m_frameTimer->start(30);
             if (m_pollTimer) m_pollTimer->start();
+            if (m_catPainter) m_catPainter->setRunning(true);
             syncSnowTimer();
         }
     }
@@ -776,6 +779,7 @@ bool HomeView::event(QEvent* event)
             m_frameTimer->stop();
             if (m_pollTimer)
                 m_pollTimer->stop();
+            if (m_catPainter) m_catPainter->setRunning(false);
             syncSnowTimer();
         } else if (type == QEvent::Show || type == QEvent::WindowActivate) {
             if (isVisible() && window()->isActiveWindow()) {
@@ -783,6 +787,8 @@ bool HomeView::event(QEvent* event)
                 if (m_pollTimer)
                     m_pollTimer->start();
             }
+            if (m_catPainter)
+                m_catPainter->setRunning(type == QEvent::Show || type == QEvent::WindowActivate);
             syncSnowTimer();
         }
     }
