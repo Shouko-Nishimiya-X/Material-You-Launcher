@@ -207,7 +207,7 @@ void HomeView::setCatVisible(bool visible)
         const QString path = APPLICATION->themeManager()->getCatPack();
         if (!path.isEmpty()) {
             m_catPainter = new CatPainter(path, this);
-            connect(m_catPainter, &CatPainter::updateFrame, this, QOverload<>::of(&HomeView::update));
+            connect(m_catPainter, &CatPainter::updateFrame, this, [this] { update(); });
         }
     }
     update();
@@ -222,7 +222,7 @@ void HomeView::reloadCatPack()
     const QString path = APPLICATION->themeManager()->getCatPack();
     if (!path.isEmpty()) {
         m_catPainter = new CatPainter(path, this);
-        connect(m_catPainter, &CatPainter::updateFrame, this, QOverload<>::of(&HomeView::update));
+        connect(m_catPainter, &CatPainter::updateFrame, this, [this] { update(); });
     }
     update();
 }
