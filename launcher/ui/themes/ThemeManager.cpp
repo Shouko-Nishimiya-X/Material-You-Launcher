@@ -131,6 +131,8 @@ void ThemeManager::initializeIcons()
     for (const auto& entry :
          QDirListing(m_iconThemeFolder.path(), QDirListing::IteratorFlag::DirsOnly | QDirListing::IteratorFlag::ResolveSymlinks)) {
         QDir dir(entry.filePath());
+        if (s_removedLegacyIcons.contains(dir.dirName(), Qt::CaseInsensitive))
+            continue;
         IconTheme theme(dir.dirName(), dir.path());
         if (!theme.load()) {
             continue;
