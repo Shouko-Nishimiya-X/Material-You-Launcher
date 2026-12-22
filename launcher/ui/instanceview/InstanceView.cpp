@@ -53,6 +53,8 @@
 #include <QPixmap>
 #include <QRandomGenerator>
 #include <QScrollBar>
+#include <QShowEvent>
+#include <QHideEvent>
 #include <QTimer>
 #include <QtMath>
 
