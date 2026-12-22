@@ -56,12 +56,6 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     m_ui->fontSizeBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
 
     connect(m_ui->enableCatCheckBox, &QCheckBox::toggled, m_ui->catSettingsBox, &QWidget::setEnabled);
-    connect(m_ui->enableCatCheckBox, &QCheckBox::toggled, this, [](bool enabled) {
-        // The checkbox controls the visible cat layer as well as access to its options.
-        APPLICATION->settings()->set("EnableCat", enabled);
-        APPLICATION->settings()->set("TheCat", enabled);
-    });
-
     m_ui->catPreview->setGraphicsEffect(new QGraphicsOpacityEffect(this));
 
     m_defaultFormat = QTextCharFormat(m_ui->consolePreview->currentCharFormat());
@@ -82,6 +76,11 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         updateCatPreview();
     }
 
+    connect(m_ui->enableCatCheckBox, &QCheckBox::toggled, this, [](bool enabled) {
+        // The checkbox controls the visible cat layer as well as access to its options.
+        APPLICATION->settings()->set("EnableCat", enabled);
+        APPLICATION->settings()->set("TheCat", enabled);
+    });
     connect(m_ui->snowCheckBox, &QCheckBox::toggled, this, &AppearanceWidget::applySnow);
     connect(m_ui->fontSizeBox, &QSpinBox::valueChanged, this, &AppearanceWidget::updateConsolePreview);
     connect(m_ui->consoleFont, &QFontComboBox::currentFontChanged, this, &AppearanceWidget::updateConsolePreview);
