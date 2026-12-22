@@ -38,6 +38,20 @@ CatPainter::CatPainter(const QString& path, QObject* parent) : QObject(parent)
     }
 }
 
+void CatPainter::setRunning(bool running)
+{
+    if (!m_movie || !m_movie->isValid())
+        return;
+    if (running) {
+        if (m_movie->state() == QMovie::Paused)
+            m_movie->setPaused(false);
+        else if (m_movie->state() == QMovie::NotRunning)
+            m_movie->start();
+    } else if (m_movie->state() == QMovie::Running) {
+        m_movie->setPaused(true);
+    }
+}
+
 void CatPainter::paint(QPainter* painter, const QRect& viewport)
 {
     if (!painter || viewport.isEmpty())
