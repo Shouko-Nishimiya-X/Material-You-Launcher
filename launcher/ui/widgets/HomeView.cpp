@@ -5,6 +5,7 @@
 #include "LoadingIndicator.h"
 #include "ui/themes/Monet.h"
 #include "WavyProgressBar.h"
+#include "ui/themes/CatPainter.h"
 
 #include <QApplication>
 #include <QLabel>
@@ -15,6 +16,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
+#include <QRandomGenerator>
 #include <QtMath>
 
 namespace {
@@ -159,6 +161,10 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     m_indicator->hide();
     m_bar->setTextVisible(false);
     m_bar->setValue(0);
+    m_snowTimer = new QTimer(this);
+    m_snowTimer->setTimerType(Qt::CoarseTimer);
+    m_snowTimer->setInterval(33);
+    connect(m_snowTimer, &QTimer::timeout, this, &HomeView::updateSnowflakes);
     m_pollTimer = new QTimer(this);
     m_pollTimer->setTimerType(Qt::CoarseTimer);
     connect(m_pollTimer, &QTimer::timeout, this, &HomeView::pollDownload);
@@ -186,6 +192,112 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
 void HomeView::setBackground(const QString& path)
 {
     m_photo = QPixmap(path);
+    update();
+}
+
+void HomeView::setCatVisible(bool visible)
+{
+    if (m_catVisible == visible && (!visible || m_catPainter))
+        return;
+
+    m_catVisible = visible;
+    delete m_catPainter;
+    m_catPainter = nullptr;
+    if (m_catVisible) {
+        const QString path = APPLICATION->themeManager()->getCatPack();
+        if (!path.isEmpty()) {
+            m_catPainter = new CatPainter(path, this);
+            connect(m_catPainter, &CatPainter::updateFrame, this, QOverload<>::of(&HomeView::update));
+        }
+    }
+    update();
+}
+
+void HomeView::reloadCatPack()
+{
+    if (!m_catVisible)
+        return;
+    delete m_catPainter;
+    m_catPainter = nullptr;
+    const QString path = APPLICATION->themeManager()->getCatPack();
+    if (!path.isEmpty()) {
+        m_catPainter = new CatPainter(path, this);
+        connect(m_catPainter, &CatPainter::updateFrame, this, QOverload<>::of(&HomeView::update));
+    }
+    update();
+}
+
+void HomeView::setSnowEnabled(bool enabled)
+{
+    if (m_snowEnabled == enabled) {
+        syncSnowTimer();
+        return;
+    }
+
+    m_snowEnabled = enabled;
+    if (!enabled) {
+        if (m_snowTimer)
+            m_snowTimer->stop();
+        m_snowflakes.clear();
+    } else {
+        updateSnowflakes();
+        syncSnowTimer();
+    }
+    update();
+}
+
+void HomeView::syncSnowTimer()
+{
+    if (!m_snowTimer)
+        return;
+
+    const bool shouldRun = m_snowEnabled && isVisible() && window() && window()->isActiveWindow();
+    if (shouldRun) {
+        if (!m_snowTimer->isActive())
+            m_snowTimer->start();
+    } else {
+        m_snowTimer->stop();
+    }
+}
+
+void HomeView::updateSnowflakes()
+{
+    if (!m_snowEnabled || !isVisible())
+        return;
+
+    const int width = viewW();
+    const int height = viewH();
+    if (width <= 0 || height <= 0)
+        return;
+
+    const int targetCount = qBound(18, width * height / 16000, 150);
+    while (m_snowflakes.size() < targetCount) {
+        Snowflake flake;
+        flake.position = QPointF(QRandomGenerator::global()->bounded(width), QRandomGenerator::global()->bounded(height));
+        flake.radius = QRandomGenerator::global()->bounded(12, 34) / 10.0;
+        flake.opacity = QRandomGenerator::global()->bounded(35, 76) / 100.0;
+        flake.speedX = QRandomGenerator::global()->bounded(-12, 13) / 100.0;
+        flake.speedY = QRandomGenerator::global()->bounded(8, 24) / 10.0;
+        flake.phase = QRandomGenerator::global()->bounded(0, 628) / 100.0;
+        flake.amplitude = QRandomGenerator::global()->bounded(20, 100) / 100.0;
+        m_snowflakes.append(flake);
+    }
+    while (m_snowflakes.size() > targetCount)
+        m_snowflakes.removeLast();
+
+    for (auto& flake : m_snowflakes) {
+        flake.phase += 0.035;
+        flake.position.rx() += flake.speedX + qSin(flake.phase) * flake.amplitude;
+        flake.position.ry() += flake.speedY;
+        if (flake.position.y() > height + 5) {
+            flake.position.setY(-5);
+            flake.position.setX(QRandomGenerator::global()->bounded(width));
+        }
+        if (flake.position.x() < -5)
+            flake.position.setX(width + 5);
+        else if (flake.position.x() > width + 5)
+            flake.position.setX(-5);
+    }
     update();
 }
 
@@ -346,6 +458,13 @@ void HomeView::paintEvent(QPaintEvent*)
             target.moveCenter(QRectF(panel).center());
             p.drawPixmap(target, m_photo, m_photo.rect());
             p.fillRect(panel, Monet::tint(QColor(20, 18, 24, 140)));  // keeps the text readable
+        }
+        // Draw the selected illustration inside the clipped panel, beneath the Material controls.
+        if (m_catPainter) {
+            p.save();
+            p.setOpacity(0.46);
+            m_catPainter->paint(&p, panel);
+            p.restore();
         }
         const auto at = [&panel](double x, double y) { return QPointF(panel.x() + panel.width() * x, panel.y() + panel.height() * y); };
         const double t = m_time;
@@ -514,6 +633,7 @@ void HomeView::paintEvent(QPaintEvent*)
          Qt::AlignLeft | Qt::AlignVCenter);
 
     // drawn on a 250x88 design and shrunk to playRect()
+    p.save();
     p.translate(playRect().topLeft());
     p.scale(playRect().width() / 250.0, playRect().width() / 250.0);
     const QRect play(0, 0, 250, 88);
@@ -545,6 +665,22 @@ void HomeView::paintEvent(QPaintEvent*)
     p.setBrush(ready ? kPrimary : kMuted);
     p.drawPolygon(QPolygonF({ badge + QPointF(-7, -11), badge + QPointF(-7, 11), badge + QPointF(12, 0) }));
     text(p, play.adjusted(90, 0, -10, 0), homeText("Play", "Jugar"), 30, ready ? kOnPrimary : kMuted, Qt::AlignCenter, true);
+    p.restore();
+
+    // Keep the overlay clipped to the main surface and paint it above controls.
+    if (m_snowEnabled && !m_snowflakes.isEmpty()) {
+        p.save();
+        QPainterPath snowClip;
+        snowClip.addRoundedRect(QRectF(112, 16, viewW() - 128, viewH() - 32), 28, 28);
+        p.setClipPath(snowClip);
+        p.setPen(Qt::NoPen);
+        p.setBrush(Qt::white);
+        for (const auto& flake : m_snowflakes) {
+            p.setOpacity(flake.opacity);
+            p.drawEllipse(flake.position, flake.radius, flake.radius);
+        }
+        p.restore();
+    }
 }
 
 void HomeView::mouseMoveEvent(QMouseEvent* event)
@@ -621,9 +757,11 @@ bool HomeView::eventFilter(QObject* watched, QEvent* event)
         if (event->type() == QEvent::WindowDeactivate) {
             if (m_frameTimer) m_frameTimer->stop();
             if (m_pollTimer) m_pollTimer->stop();
+            syncSnowTimer();
         } else if (event->type() == QEvent::WindowActivate && isVisible()) {
             if (m_frameTimer) m_frameTimer->start(30);
             if (m_pollTimer) m_pollTimer->start();
+            syncSnowTimer();
         }
     }
     return QWidget::eventFilter(watched, event);
@@ -638,12 +776,14 @@ bool HomeView::event(QEvent* event)
             m_frameTimer->stop();
             if (m_pollTimer)
                 m_pollTimer->stop();
+            syncSnowTimer();
         } else if (type == QEvent::Show || type == QEvent::WindowActivate) {
             if (isVisible() && window()->isActiveWindow()) {
                 m_frameTimer->start(30);
                 if (m_pollTimer)
                     m_pollTimer->start();
             }
+            syncSnowTimer();
         }
     }
     return result;
