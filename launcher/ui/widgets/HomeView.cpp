@@ -18,24 +18,24 @@
 namespace {
 QColor kBg("#141218"), kPanel("#1d1b20"), kCard("#2b2930"), kTonal("#4a4458"), kContainer("#4f378b"), kPrimary("#d0bcff"),
     kOnPrimary("#381e72"), kText("#e6e0e9"), kMuted("#cac4d0");
-const QStringList kChips{ "Todas", "Fabric", "Forge", "Vanilla" };
-const QStringList kNav{ "Inicio", "Mods", "Cuentas", "Noticias", "Ajustes", "Más" };
+constexpr int kChipCount = 4;
+constexpr int kNavCount = 6;
+const QStringList chipLabels() { return { QObject::tr("All"), QObject::tr("Fabric"), QObject::tr("Forge"), QObject::tr("Vanilla") }; }
+const QStringList navigationLabels() { return { QObject::tr("Home"), QObject::tr("Mods"), QObject::tr("Accounts"), QObject::tr("News"), QObject::tr("Settings"), QObject::tr("More") }; }
+const QStringList kFilterKeys{ QString(), "Fabric", "Forge", "Vanilla" };
 constexpr int kW = 181, kH = 161, kGap = 16;
 // cards are drawn on a 218x194 design and shrunk to fit kW x kH
 constexpr double kCardZoom = kW / 218.0;
 // The layout is designed in logical pixels and drawn at this scale
-constexpr double kScale = 0.8;
 enum Hit { Add = 0, Nav = 10, Chip = 20, Play = 30, Account = 31, CardMenu = 32, Card = 100 };
 
-QRect scaled(const QRect& r)
-{
-    return { qRound(r.x() * kScale), qRound(r.y() * kScale), qRound(r.width() * kScale), qRound(r.height() * kScale) };
-}
+QRect scaled(const QRect& r, double scale) { return { qRound(r.x() * scale), qRound(r.y() * scale), qRound(r.width() * scale), qRound(r.height() * scale) }; }
 
 // Rotating shape that slowly morphs between two lobe counts
 void blob(QPainter& p, QPointF c, double radius, int lobes, const QColor& color, double time = 0, double speed = 0)
 {
-    const double t = 0;  // shapes only rotate, no morphing
+    const double phase = 0.5 + 0.5 * qSin(time * 0.22);
+    const double t = phase * phase * (3.0 - 2.0 * phase);
     const double spin = time * speed;
     const int other = lobes > 6 ? lobes - 4 : lobes + 4;
     QPolygonF poly;
@@ -129,12 +129,15 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
         return true;
     }();
     Q_UNUSED(tinted)
-    setMinimumSize(qRound(940 * kScale), qRound(520 * kScale));
+    setMinimumSize(qRound(940 * 0.8), qRound(520 * 0.8));
+    setAccessibleName(tr("Home"));
+    setAccessibleDescription(tr("Launcher home. Use Tab and arrow keys to navigate controls."));
     setMouseTracking(true);
     m_clock.start();
-    auto* frame = new QTimer(this);
-    connect(frame, &QTimer::timeout, this, &HomeView::animate);
-    frame->start(30);
+    m_frameTimer = new QTimer(this);
+    m_frameTimer->setTimerType(Qt::CoarseTimer);
+    connect(m_frameTimer, &QTimer::timeout, this, &HomeView::animate);
+    if (isVisible() && window()->isActiveWindow()) m_frameTimer->start(30);
     m_indicator->hide();
     m_bar->setTextVisible(false);
     m_bar->setValue(0);
@@ -142,11 +145,12 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     connect(poll, &QTimer::timeout, this, &HomeView::pollDownload);
     poll->start(150);
     setFocusPolicy(Qt::StrongFocus);
-    m_search->setPlaceholderText(tr("Buscar instancias…"));
+    m_search->setPlaceholderText(tr("Search instances…"));
+    m_search->setAccessibleName(tr("Search instances"));
+    m_search->setAccessibleDescription(tr("Filter instances by name."));
     m_search->setStyleSheet(Monet::tintSheet("background:#36343b;color:#e6e0e9;border:none;border-radius:19px;padding:0 18px;"));
     connect(m_search, &QLineEdit::textChanged, this, [this] {
         m_scroll = m_scrollTarget = 0;
-        m_enter = 0;
         update();
     });
     connect(m_selection, &QItemSelectionModel::currentChanged, this, [this] { update(); });
@@ -213,7 +217,7 @@ QList<QPersistentModelIndex> HomeView::visibleItems() const
             m_cache.insert(index, m_subtitle(index));
         const QString sub = m_cache.value(index);
         // "Forge" must not match "NeoForge"
-        if (m_filter && !sub.startsWith(kChips[m_filter]))
+        if (m_filter && !sub.startsWith(kFilterKeys[m_filter]))
             continue;
         if (index.data().toString().contains(m_search->text(), Qt::CaseInsensitive))
             out << index;
@@ -223,21 +227,20 @@ QList<QPersistentModelIndex> HomeView::visibleItems() const
 
 int HomeView::viewW() const
 {
-    return qRound(width() / kScale);
+    return qRound(width() / m_scale);
 }
 
 int HomeView::viewH() const
 {
-    return qRound(height() / kScale);
+    return qRound(height() / m_scale);
 }
 
 void HomeView::animate()
 {
-    if (!isVisible() || window()->isMinimized())
+    if (!isVisible() || window()->isMinimized() || !window()->isActiveWindow())
         return;
     // decorative motion pauses in the background to save CPU
-    if (window()->isActiveWindow())
-        m_time = m_clock.elapsed() / 1000.0;
+    m_time = m_clock.elapsed() / 1000.0;
     if (m_hover >= 0 && !m_glow.contains(m_hover))
         m_glow.insert(m_hover, 0);
     for (auto it = m_glow.begin(); it != m_glow.end(); ++it)
@@ -262,10 +265,10 @@ int HomeView::hitTest(const QPoint& p) const
         return Play;
     if (accountRect().contains(p))
         return Account;
-    for (int i = 0; i < kNav.size(); ++i)
+    for (int i = 0; i < kNavCount; ++i)
         if (navRect(i).contains(p))
             return Nav + i;
-    for (int i = 0; i < kChips.size(); ++i)
+    for (int i = 0; i < kChipCount; ++i)
         if (chipRect(i).contains(p))
             return Chip + i;
     return -1;
@@ -290,10 +293,11 @@ int HomeView::cardAt(const QPoint& p) const
 
 void HomeView::resizeEvent(QResizeEvent*)
 {
-    m_search->setGeometry(scaled({ qMax(670, viewW() - 410), 42, qMin(360, viewW() - 700), 48 }));
+    m_scale = qBound(0.8, qMin(width() / 940.0, height() / 520.0), 1.0);
+    m_search->setGeometry(scaled({ qMax(670, viewW() - 410), 42, qMax(160, qMin(360, viewW() - 700)), 48 }, m_scale));
     const QRect d = downloadRect();
-    m_indicator->setGeometry(scaled({ d.x() + 16, d.y() + 12, 48, 48 }));
-    m_bar->setGeometry(scaled({ d.x() + 78, d.y() + 42, d.width() - 100, 18 }));
+    m_indicator->setGeometry(scaled({ d.x() + 16, d.y() + 12, 48, 48 }, m_scale));
+    m_bar->setGeometry(scaled({ d.x() + 78, d.y() + 42, qMax(80, d.width() - 100), 18 }, m_scale));
     m_scroll = m_scrollTarget = 0;
 }
 
@@ -302,7 +306,7 @@ void HomeView::paintEvent(QPaintEvent*)
     QPainter p(this);
     p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
     p.fillRect(rect(), kBg);
-    p.scale(kScale, kScale);
+    p.scale(m_scale, m_scale);
     box(p, { 112, 16, viewW() - 128, viewH() - 32 }, 28, kPanel);
     {
         const QRect panel(112, 16, viewW() - 128, viewH() - 32);
@@ -334,7 +338,9 @@ void HomeView::paintEvent(QPaintEvent*)
     box(p, { -11, -2, 22, 4 }, 2, kText);
     box(p, { -2, -11, 4, 22 }, 2, kText);
     p.restore();
-    for (int i = 0; i < kNav.size(); ++i) {
+    const QStringList navLabels = navigationLabels();
+    const QStringList chips = chipLabels();
+    for (int i = 0; i < kNavCount; ++i) {
         const QRect r = navRect(i);
         // every item sits on its own rotating shape; hover grows and speeds it up
         const QPointF c(r.x() + 48.0, r.y() + 22.0);
@@ -348,13 +354,13 @@ void HomeView::paintEvent(QPaintEvent*)
         p.scale(1 + 0.15 * h, 1 + 0.15 * h);
         icon(p, i, { 0, 0 }, current ? kOnPrimary : kText);
         p.restore();
-        text(p, { r.x(), r.y() + 46, r.width(), 20 }, kNav[i], 13, kText, Qt::AlignCenter, i == 0);
+        text(p, { r.x(), r.y() + 46, r.width(), 20 }, navLabels[i], 13, kText, Qt::AlignCenter, i == 0);
     }
 
     text(p, { 148, 42, 250, 48 }, tr("Tus instancias"), 34, kText, Qt::AlignLeft | Qt::AlignVCenter, true);
     // bubble with floating shapes behind the filters
     {
-        const QRect row = chipRect(0).united(chipRect(kChips.size() - 1)).adjusted(-22, -6, 22, 6);
+        const QRect row = chipRect(0).united(chipRect(kChipCount - 1)).adjusted(-22, -6, 22, 6);
         const QPointF o = row.topLeft();
         QPainterPath bubble;
         bubble.addRoundedRect(row, 24, 24);
@@ -369,7 +375,7 @@ void HomeView::paintEvent(QPaintEvent*)
     for (int i = 0; i < kChips.size(); ++i) {
         const bool on = i == m_filter;
         box(p, chipRect(i), on ? 12 : 18, on ? kPrimary : (glow(Chip + i) > 0.5 ? kTonal : kCard));
-        text(p, chipRect(i), kChips[i], 14, on ? kOnPrimary : kMuted);
+        text(p, chipRect(i), chips[i], 14, on ? kOnPrimary : kMuted);
     }
 
     const QColor colors[] = { kPrimary, Monet::tint(QColor("#efb8c8")), Monet::tint(QColor("#a8dab5")), Monet::tint(QColor("#f2c98a")), Monet::tint(QColor("#9ecaff")) };
@@ -418,7 +424,7 @@ void HomeView::paintEvent(QPaintEvent*)
     }
     p.restore();
     if (items.isEmpty())
-        text(p, gridRect(), tr("No hay instancias. Pulsa + para crear una."), 16, kMuted);
+        text(p, gridRect(), tr("No instances yet. Press + to create one."), 16, kMuted);
 
     const QRect a = accountRect();
     box(p, a, 36, kCard);
@@ -481,7 +487,7 @@ void HomeView::paintEvent(QPaintEvent*)
 
 void HomeView::mouseMoveEvent(QMouseEvent* event)
 {
-    m_hover = hitTest((event->position() / kScale).toPoint());
+    m_hover = hitTest((event->position() / m_scale).toPoint());
     setCursor(m_hover >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
 }
 
@@ -521,9 +527,9 @@ void HomeView::mouseReleaseEvent(QMouseEvent* event)
         emit playRequested();
     else if (hit == Account)
         emit navRequested(2, global);
-    else if (hit > Nav && hit < Nav + kNav.size())
+    else if (hit > Nav && hit < Nav + kNavCount)
         emit navRequested(hit - Nav, global);
-    else if (hit >= Chip && hit < Chip + kChips.size()) {
+    else if (hit >= Chip && hit < Chip + kChipCount) {
         m_filter = hit - Chip;
         m_scroll = m_scrollTarget = 0;
         m_enter = 0;
