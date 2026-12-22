@@ -39,6 +39,7 @@ class HomeView : public QWidget {
     void wheelEvent(QWheelEvent*) override;
     void keyPressEvent(QKeyEvent*) override;
     bool event(QEvent*) override;
+    bool eventFilter(QObject*, QEvent*) override;
 
    private:
     QList<QPersistentModelIndex> visibleItems() const;
