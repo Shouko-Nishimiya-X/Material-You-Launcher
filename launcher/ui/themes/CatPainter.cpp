@@ -40,13 +40,19 @@ CatPainter::CatPainter(const QString& path, QObject* parent) : QObject(parent)
 
 void CatPainter::paint(QPainter* painter, const QRect& viewport)
 {
-    QPixmap frame = m_image;
-    if (m_movie && m_movie->isValid()) {
-        frame = m_movie->currentPixmap();
-    }
+    if (!painter || viewport.isEmpty())
+        return;
 
+    QPixmap frame = m_image;
+    if (m_movie && m_movie->isValid())
+        frame = m_movie->currentPixmap();
+    if (frame.isNull())
+        return;
+
+    const qreal previousOpacity = painter->opacity();
+    const qreal configuredOpacity = qBound(0.0, APPLICATION->settings()->get("CatOpacity").toDouble() / 100.0, 1.0);
+    painter->setOpacity(previousOpacity * configuredOpacity);
     auto fit = APPLICATION->settings()->get("CatFit").toString();
-    painter->setOpacity(APPLICATION->settings()->get("CatOpacity").toFloat() / 100);
     int widWidth = viewport.width();
     int widHeight = viewport.height();
     auto aspectMode = Qt::IgnoreAspectRatio;
@@ -69,5 +75,5 @@ void CatPainter::paint(QPainter* painter, const QRect& viewport)
         rectOfPixmap.moveBottomRight(viewport.bottomRight());
     }
     painter->drawPixmap(rectOfPixmap.topLeft(), pixmap);
-    painter->setOpacity(1.0);
-};
+    painter->setOpacity(previousOpacity);
+}
