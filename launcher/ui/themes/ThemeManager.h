@@ -91,6 +91,6 @@ class ThemeManager {
     NSObject* m_windowTitlebarObserver = nullptr;
 #endif
 
-    static inline const QStringList s_builtinIcons{"pe_colored", "pe_light", "pe_dark",    "pe_blue", "breeze_light", "breeze_dark",
-                                                   "iOS",        "flat",     "flat_white", "multimc", "fluent",       "fluent_dark"};
+    // Legacy Simple (PE) icon packs are intentionally excluded from the available themes.
+    static inline const QStringList s_builtinIcons{ "breeze_light", "breeze_dark", "iOS", "flat", "flat_white", "multimc", "fluent", "fluent_dark" };
 };
