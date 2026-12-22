@@ -19,6 +19,8 @@
 #include <QKeyEvent>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QGuiApplication>
+#include <QScreen>
 
 #include "Application.h"
 #include "settings/SettingsObject.h"
@@ -54,7 +56,28 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     connect(buttons->button(QDialogButtonBox::Cancel), &QPushButton::clicked, this, &PageDialog::reject);
     connect(buttons->button(QDialogButtonBox::Help), &QPushButton::clicked, m_container, &PageContainer::help);
 
-    restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("PagedGeometry").toString().toUtf8()));
+    // Settings pages need enough room for their sidebars and bottom actions.
+    // Derive safe dimensions from the screen so smaller displays remain usable.
+    QScreen* targetScreen = parent && parent->screen() ? parent->screen() : QGuiApplication::primaryScreen();
+    const QRect available = targetScreen ? targetScreen->availableGeometry() : QRect(0, 0, 1280, 800);
+    const int minimumWidth = qMax(560, qMin(920, available.width() - 48));
+    const int minimumHeight = qMax(480, qMin(620, available.height() - 48));
+    setMinimumSize(minimumWidth, minimumHeight);
+
+    const QSize initialSize(qMax(minimumWidth, qMin(1080, available.width() - 120)),
+                            qMax(minimumHeight, qMin(680, available.height() - 80)));
+    resize(initialSize);
+
+    const QByteArray savedGeometry = QByteArray::fromBase64(APPLICATION->settings()->get("PagedGeometry").toString().toUtf8());
+    if (savedGeometry.isEmpty() || !restoreGeometry(savedGeometry)) {
+        const QPoint center = parent ? parent->frameGeometry().center() : available.center();
+        move(center - QPoint(width() / 2, height() / 2));
+    }
+
+    // Save geometry for both OK and Cancel, not only the accepted path.
+    connect(this, &QDialog::finished, this, [this] {
+        APPLICATION->settings()->set("PagedGeometry", QString::fromUtf8(saveGeometry().toBase64()));
+    });
 }
 
 void PageDialog::accept()
@@ -76,8 +99,7 @@ bool PageDialog::handleClose()
         return false;
 
     qDebug() << "Paged dialog close approved";
-    APPLICATION->settings()->set("PagedGeometry", QString::fromUtf8(saveGeometry().toBase64()));
-    qDebug() << "Paged dialog geometry saved";
+    qDebug() << "Paged dialog geometry will be saved on finish";
 
     emit applied();
     return true;
