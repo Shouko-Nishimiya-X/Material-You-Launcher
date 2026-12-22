@@ -70,6 +70,8 @@ class HomeView : public QWidget {
     QPixmap m_face;
     QPixmap m_photo;
     int m_filter = 0;
+    double m_filterPosition = 0;
+    double m_filterBounce = 0;
     int m_scroll = 0;
     int m_scrollTarget = 0;
     int m_hover = -1;
