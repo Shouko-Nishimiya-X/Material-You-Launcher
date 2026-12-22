@@ -267,6 +267,10 @@ void HomeView::animate()
     for (auto it = m_glow.begin(); it != m_glow.end(); ++it)
         it.value() += ((it.key() == m_hover ? 1.0 : 0.0) - it.value()) * 0.14;
     m_press += ((m_pressed == Play ? 1.0 : 0.0) - m_press) * 0.35;
+    m_filterPosition += (m_filter - m_filterPosition) * 0.24;
+    if (qAbs(m_filter - m_filterPosition) < 0.01)
+        m_filterPosition = m_filter;
+    m_filterBounce *= 0.78;
     m_enter += (1.0 - m_enter) * 0.16;
     const int delta = m_scrollTarget - m_scroll;
     m_scroll += qAbs(delta) < 4 ? delta : delta / 4;
@@ -403,10 +407,35 @@ void HomeView::paintEvent(QPaintEvent*)
         blob(p, o + QPointF(row.width() - 16 + 8 * qCos(m_time * 0.6), 34 + 8 * qSin(m_time * 0.8)), 28, 8, Monet::tint(QColor(255, 255, 255, 60)), m_time, 0.5);
         p.restore();
     }
+    // The selected filter slides between chips while its silhouette smoothly
+    // changes from a soft capsule into a slightly squarer expressive shape.
+    const QRectF from = chipRect(0);
+    const QRectF to = chipRect(kChipCount - 1);
+    const int left = qBound(0, int(qFloor(m_filterPosition)), kChipCount - 1);
+    const int right = qMin(left + 1, kChipCount - 1);
+    const double blend = m_filterPosition - left;
+    const QRectF a = chipRect(left);
+    const QRectF b = chipRect(right);
+    QRectF selectedRect(a.x() + (b.x() - a.x()) * blend,
+                        a.y() + (b.y() - a.y()) * blend,
+                        a.width() + (b.width() - a.width()) * blend,
+                        a.height() + (b.height() - a.height()) * blend);
+    selectedRect.adjust(-m_filterBounce * 2.0, -m_filterBounce * 1.5,
+                         m_filterBounce * 2.0, m_filterBounce * 1.5);
+    const double morph = qAbs(m_filterPosition - qRound(m_filterPosition));
+    const double radius = 18.0 - 6.0 * (1.0 - qAbs(0.5 - morph) * 2.0);
+    QPainterPath activeChip;
+    activeChip.addRoundedRect(selectedRect, radius, radius);
+    p.fillPath(activeChip, kPrimary);
     for (int i = 0; i < kChipCount; ++i) {
         const bool on = i == m_filter;
-        box(p, chipRect(i), on ? 12 : 18, on ? kPrimary : (glow(Chip + i) > 0.5 ? kTonal : kCard));
-        text(p, chipRect(i), chips[i], 14, on ? kOnPrimary : kMuted);
+        const double distance = qAbs(m_filterPosition - i);
+        const double selected = qBound(0.0, 1.0 - distance, 1.0);
+        const QColor labelColor = QColor::fromRgbF(
+            kMuted.redF() + (kOnPrimary.redF() - kMuted.redF()) * selected,
+            kMuted.greenF() + (kOnPrimary.greenF() - kMuted.greenF()) * selected,
+            kMuted.blueF() + (kOnPrimary.blueF() - kMuted.blueF()) * selected);
+        text(p, chipRect(i), chips[i], 14, labelColor);
         if (m_keyboardFocus == Chip + i) focusOutline(p, chipRect(i), 14);
     }
 
@@ -569,6 +598,7 @@ void HomeView::mouseReleaseEvent(QMouseEvent* event)
         emit navRequested(hit - Nav, global);
     else if (hit >= Chip && hit < Chip + kChipCount) {
         m_filter = hit - Chip;
+        m_filterBounce = 3.0;
         m_scroll = m_scrollTarget = 0;
         update();
     }
@@ -671,6 +701,7 @@ void HomeView::keyPressEvent(QKeyEvent* event)
             emit navRequested(hit - Nav, mapToGlobal(navRect(hit - Nav).center()));
         else if (hit >= Chip && hit < Chip + kChipCount) {
             m_filter = hit - Chip;
+            m_filterBounce = 3.0;
             m_scroll = m_scrollTarget = 0;
             update();
         } else if (hit >= Card && hit < Card + items.size()) {
