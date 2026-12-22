@@ -47,7 +47,7 @@ class PageViewDelegate : public QStyledItemDelegate {
             m_row = index.row();
             m_since = m_clock.elapsed();
         }
-        const double grow = selected ? 1.0 - qPow(1.0 - qMin(1.0, (m_clock.elapsed() - m_since) / 280.0), 3) : 1.0;
+        const double grow = selected ? 1.0 - qPow(1.0 - qMin(1.0, (m_clock.elapsed() - m_since) / 185.0), 3) : 1.0;
 
         p->save();
         p->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
@@ -63,11 +63,12 @@ class PageViewDelegate : public QStyledItemDelegate {
         const QPointF center(r.x() + 22, r.center().y());
         const int lobes[] = { 9, 4, 8, 5, 10 };
         const int n = lobes[index.row() % 5];
-        const double spin = selected ? m_clock.elapsed() / 1400.0 : 0.0;
+        const double spin = (selected || hover) ? m_clock.elapsed() / (selected ? 760.0 : 1500.0) : 0.0;
         QPolygonF shape;
         for (int i = 0; i < 80; ++i) {
             const double a = 2 * M_PI * i / 80;
-            const double radius = (selected ? 17.0 : 15.0) * (1 + 0.12 * qCos(n * a)) / 1.12;
+            const double hoverPulse = hover ? 1.0 + 0.035 * qSin(m_clock.elapsed() / 190.0) : 1.0;
+            const double radius = (selected ? 17.0 : 15.0) * hoverPulse * (1 + 0.12 * qCos(n * a)) / 1.12;
             shape << center + QPointF(radius * qCos(a + spin), radius * qSin(a + spin));
         }
         p->setBrush(Monet::tint(QColor(selected ? "#d0bcff" : "#4a4458")));
@@ -170,7 +171,7 @@ class PageView : public QListView {
         frame->start(30);
     }
 
-    virtual QSize sizeHint() const
+    QSize sizeHint() const override
     {
         int width = sizeHintForColumn(0) + frameWidth() * 2 + 5;
         if (verticalScrollBar()->isVisible())
@@ -178,7 +179,7 @@ class PageView : public QListView {
         return QSize(width, 100);
     }
 
-    virtual bool eventFilter(QObject* obj, QEvent* event)
+    bool eventFilter(QObject* obj, QEvent* event) override
     {
         if (obj == verticalScrollBar() && (event->type() == QEvent::Show || event->type() == QEvent::Hide))
             updateGeometry();
