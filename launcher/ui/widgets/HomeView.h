@@ -5,6 +5,7 @@
 #include <QHash>
 #include <QItemSelectionModel>
 #include <QWidget>
+#include <QTimer>
 #include <functional>
 
 class QLineEdit;
@@ -37,6 +38,7 @@ class HomeView : public QWidget {
     void mouseDoubleClickEvent(QMouseEvent*) override;
     void wheelEvent(QWheelEvent*) override;
     void keyPressEvent(QKeyEvent*) override;
+    bool event(QEvent*) override;
 
    private:
     QList<QPersistentModelIndex> visibleItems() const;
@@ -76,4 +78,7 @@ class HomeView : public QWidget {
     double m_enter = 0;
     double m_time = 0;
     QElapsedTimer m_clock;
+    QTimer* m_frameTimer = nullptr;
+    int m_keyboardFocus = -1;
+    double m_scale = 0.8;
 };
