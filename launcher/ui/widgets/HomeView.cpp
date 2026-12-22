@@ -372,7 +372,7 @@ void HomeView::paintEvent(QPaintEvent*)
         blob(p, o + QPointF(row.width() - 16 + 8 * qCos(m_time * 0.6), 34 + 8 * qSin(m_time * 0.8)), 28, 8, Monet::tint(QColor(255, 255, 255, 60)), m_time, 0.5);
         p.restore();
     }
-    for (int i = 0; i < kChips.size(); ++i) {
+    for (int i = 0; i < kChipCount; ++i) {
         const bool on = i == m_filter;
         box(p, chipRect(i), on ? 12 : 18, on ? kPrimary : (glow(Chip + i) > 0.5 ? kTonal : kCard));
         text(p, chipRect(i), chips[i], 14, on ? kOnPrimary : kMuted);
@@ -499,7 +499,7 @@ void HomeView::leaveEvent(QEvent*)
 void HomeView::mousePressEvent(QMouseEvent* event)
 {
     setFocus();
-    const QPoint pos = (event->position() / kScale).toPoint();
+    const QPoint pos = (event->position() / m_scale).toPoint();
     const QPoint global = event->globalPosition().toPoint();
     const int card = cardAt(pos);
     const int hit = hitTest(pos);
@@ -518,7 +518,7 @@ void HomeView::mouseReleaseEvent(QMouseEvent* event)
 {
     const int hit = m_pressed;
     m_pressed = -1;
-    if (event->button() != Qt::LeftButton || hit < 0 || hitTest((event->position() / kScale).toPoint()) != hit)
+    if (event->button() != Qt::LeftButton || hit < 0 || hitTest((event->position() / m_scale).toPoint()) != hit)
         return;
     const QPoint global = event->globalPosition().toPoint();
     if (hit == Add)
@@ -539,7 +539,7 @@ void HomeView::mouseReleaseEvent(QMouseEvent* event)
 
 void HomeView::mouseDoubleClickEvent(QMouseEvent* event)
 {
-    if (event->button() == Qt::LeftButton && cardAt((event->position() / kScale).toPoint()) >= 0)
+    if (event->button() == Qt::LeftButton && cardAt((event->position() / m_scale).toPoint()) >= 0)
         emit playRequested();
 }
 
