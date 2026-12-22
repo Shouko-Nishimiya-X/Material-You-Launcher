@@ -183,7 +183,11 @@ OutFile "../MaterialMinecraftLauncher-Setup.exe"
 !insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_UNINSTALL_FAILURE "The previous version could not be uninstalled. Continue anyway?" "No se pudo desinstalar la versión anterior. ¿Deseas continuar de todos modos?"
 !insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_START_MENU "Start Menu Shortcut" "Acceso directo en el menú Inicio"
 !insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_DESKTOP "Desktop Shortcut" "Acceso directo en el escritorio"
-!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_SHELL_ASSOC "Shell Association (Open-With dialog)" "Asociar tipos de archivo (diálogo Abrir con)"
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_SHELL_ASSOC "Shell Association (Open-With dialog)" "Asociación de archivos (menú «Abrir con»)"
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_VC_RUNTIME "Microsoft Visual C++ Runtime" "Componentes de ejecución de Microsoft Visual C++"
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_VC_REDIST_DOWNLOADING "Downloading the Microsoft Visual C++ Redistributable..." "Descargando el paquete redistribuible de Microsoft Visual C++..."
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_VC_REDIST_SUCCESS "Download successful" "Descarga completada correctamente."
+!insertmacro DEFINE_INSTALLER_LANGSTRING INSTALLER_VC_REDIST_FAILED "Download failed with error $0" "No se pudo descargar el paquete (código de error: $0)."
 
 ;--------------------------------
 
