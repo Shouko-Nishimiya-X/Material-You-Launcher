@@ -94,6 +94,7 @@ class LaunchController : public Task {
     void onProgressRequested(Task* task) const;
     void cancelLaunch();
     void onGameOpened();
+    void restoreWindows();
 
    private:
     LaunchMode m_wantedLaunchMode = LaunchMode::Normal;
@@ -109,4 +110,5 @@ class LaunchController : public Task {
     MinecraftTarget::Ptr m_targetToJoin = nullptr;
     QPointer<LaunchScreen> m_screen;
     bool m_gameOpen = false;
+    QList<QPointer<QWidget>> m_minimized;
 };

@@ -51,6 +51,7 @@
 #include "ui/dialogs/ProfileSetupDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QInputDialog>
 #include <QList>
@@ -426,6 +427,20 @@ void LaunchController::launchInstance()
 LaunchController::~LaunchController()
 {
     delete m_screen.data();
+    restoreWindows();
+}
+
+void LaunchController::restoreWindows()
+{
+    for (const auto& window : m_minimized) {
+        if (window) {
+            window->setWindowState(window->windowState() & ~Qt::WindowMinimized);
+            window->show();
+            window->raise();
+            window->activateWindow();
+        }
+    }
+    m_minimized.clear();
 }
 
 void LaunchController::cancelLaunch()
@@ -446,6 +461,14 @@ void LaunchController::onGameOpened()
     m_gameOpen = true;
     // makes the launch buttons repaint as "running"
     emit m_instance->runningStatusChanged(m_instance->isRunning());
+
+    // get out of the way of the game; restoreWindows() brings these back
+    for (auto* window : QApplication::topLevelWidgets()) {
+        if (window->isVisible() && !window->isMinimized() && window->inherits("QMainWindow")) {
+            m_minimized << window;
+            window->showMinimized();
+        }
+    }
 }
 
 void LaunchController::readyForLaunch()
@@ -498,11 +521,13 @@ void LaunchController::readyForLaunch()
 
 void LaunchController::onSucceeded()
 {
+    restoreWindows();
     emitSucceeded();
 }
 
 void LaunchController::onFailed(QString reason)
 {
+    restoreWindows();
     if (m_instance->settings()->get("ShowConsoleOnError").toBool()) {
         APPLICATION->showInstanceWindow(m_instance, "console");
     }

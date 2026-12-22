@@ -164,7 +164,7 @@ void LaunchScreen::watch(Task* step)
     m_stepConnections << connect(step, &Task::status, this, [this](const QString& text) { m_details->setText(text); });
     m_stepConnections << connect(step, &Task::details, this, [this](const QString& text) { m_details->setText(text); });
     m_stepConnections << connect(step, &Task::progress, this, [this](qint64 current, qint64 total) {
-        if (total <= 0) {
+        if (total <= 0 || current <= 0) {
             m_bar->setRange(0, 0);
             return;
         }

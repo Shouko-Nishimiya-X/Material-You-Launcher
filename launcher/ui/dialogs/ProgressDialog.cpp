@@ -268,6 +268,11 @@ void ProgressDialog::changeStepProgress(const TaskStepProgress& task_progress)
 
 void ProgressDialog::changeProgress(qint64 current, qint64 total)
 {
+    // keep the wave moving while there is no progress to show yet
+    if (current <= 0) {
+        ui->globalProgressBar->setRange(0, 0);
+        return;
+    }
     ui->globalProgressBar->setMaximum(total);
     ui->globalProgressBar->setValue(current);
 }
