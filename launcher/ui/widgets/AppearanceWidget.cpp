@@ -39,6 +39,7 @@
 
 #include <DesktopServices.h>
 #include <QGraphicsOpacityEffect>
+#include <QAbstractSpinBox>
 #include "BuildConfig.h"
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
@@ -50,6 +51,9 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     : QWidget(parent), m_ui(new Ui::AppearanceWidget), m_themesOnly(themesOnly)
 {
     m_ui->setupUi(this);
+
+    // Material input without native Windows arrow buttons; keyboard and wheel remain supported.
+    m_ui->fontSizeBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
 
     connect(m_ui->enableCatCheckBox, &QCheckBox::toggled, m_ui->catSettingsBox, &QWidget::setEnabled);
 
@@ -73,6 +77,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         updateCatPreview();
     }
 
+    connect(m_ui->snowCheckBox, &QCheckBox::toggled, this, &AppearanceWidget::applySnow);
     connect(m_ui->fontSizeBox, &QSpinBox::valueChanged, this, &AppearanceWidget::updateConsolePreview);
     connect(m_ui->consoleFont, &QFontComboBox::currentFontChanged, this, &AppearanceWidget::updateConsolePreview);
 
@@ -202,8 +207,17 @@ void AppearanceWidget::loadThemeSettings()
 
     SettingsObject* settings = APPLICATION->settings();
 
-    const QString currentIconTheme = settings->get("IconTheme").toString();
+    QString currentIconTheme = settings->get("IconTheme").toString();
     const auto iconThemes = APPLICATION->themeManager()->getValidIconThemes();
+    if (!APPLICATION->themeManager()->isValidIconTheme(currentIconTheme)) {
+        QString fallback = APPLICATION->themeManager()->isValidIconTheme("fluent_dark") ? "fluent_dark" : QString();
+        if (fallback.isEmpty() && !iconThemes.isEmpty())
+            fallback = iconThemes.first()->id();
+        if (!fallback.isEmpty()) {
+            currentIconTheme = fallback;
+            settings->set("IconTheme", fallback);
+        }
+    }
 
     for (int i = 0; i < iconThemes.count(); ++i) {
         const IconTheme* theme = iconThemes[i];
@@ -246,6 +260,13 @@ void AppearanceWidget::loadThemeSettings()
     m_ui->iconsComboBox->blockSignals(false);
     m_ui->widgetStyleComboBox->blockSignals(false);
     m_ui->catPackComboBox->blockSignals(false);
+
+    // Refresh visible background renderers after Reload All, including the modern home view.
+    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+    if (!m_themesOnly) {
+        updateCatPreview();
+        APPLICATION->currentCatChanged(m_ui->catPackComboBox->currentIndex());
+    }
 }
 
 void AppearanceWidget::updateConsolePreview()
