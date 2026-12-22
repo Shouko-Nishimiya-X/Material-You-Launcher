@@ -1644,14 +1644,30 @@ void MainWindow::on_actionOpenWiki_triggered()
 
 void MainWindow::on_actionMoreNews_triggered()
 {
-    auto entries = m_newsChecker->getNewsEntries();
+    if (!m_newsChecker)
+        return;
+
+    const auto entries = m_newsChecker->getNewsEntries();
+    if (entries.isEmpty()) {
+        updateNewsLabel();
+        return;
+    }
+
     NewsDialog news_dialog(entries, this);
     news_dialog.exec();
 }
 
 void MainWindow::newsButtonClicked()
 {
-    auto entries = m_newsChecker->getNewsEntries();
+    if (!m_newsChecker)
+        return;
+
+    const auto entries = m_newsChecker->getNewsEntries();
+    if (entries.isEmpty()) {
+        updateNewsLabel();
+        return;
+    }
+
     NewsDialog news_dialog(entries, this);
     news_dialog.toggleArticleList();
     news_dialog.exec();
