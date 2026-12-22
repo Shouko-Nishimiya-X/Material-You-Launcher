@@ -277,6 +277,11 @@ jobs:
             ":warning: Skipped code signing for Windows, as certificate was not present." >> $env:GITHUB_STEP_SUMMARY
           }
 
+      - name: Package Material installer (Windows)
+        run: |
+          cd ${{ env.INSTALL_DIR }}
+          makensis -NOCD "${{ github.workspace }}/${{ env.BUILD_DIR }}/program_info/win_setup_ui.nsi"
+
       - name: Upload binary zip (Windows)
         uses: actions/upload-artifact@v4
         with:
@@ -293,7 +298,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MaterialMinecraftLauncher-${{ matrix.name }}-Setup-${{ env.VERSION }}-${{ inputs.build_type }}
-          path: MaterialMinecraftLauncher-Setup.exe
+          path: |
+            MaterialMinecraftLauncher-Setup.exe
+            MaterialMinecraftLauncher-Installer.exe
 
       - name: ccache stats (Windows MinGW-w64)
         if: runner.os == 'Windows' && matrix.msystem != ''

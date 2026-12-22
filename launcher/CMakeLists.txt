@@ -1641,3 +1641,11 @@ if(CLANG_FORMAT)
 else()
     message(WARNING "Unable to find `clang-format`. Not creating custom target")
 endif()
+
+if(WIN32)
+    # Material 3 front end of the installer
+    add_executable("${Launcher_Name}_setup" WIN32 setup/main.cpp setup/setup.qrc)
+    set_target_properties("${Launcher_Name}_setup" PROPERTIES AUTORCC ON OUTPUT_NAME "${Launcher_APP_BINARY_NAME}_setup")
+    target_link_libraries("${Launcher_Name}_setup" Qt${QT_VERSION_MAJOR}::Widgets)
+    install(TARGETS "${Launcher_Name}_setup" RUNTIME DESTINATION ${BINARY_DEST_DIR} COMPONENT Runtime)
+endif()

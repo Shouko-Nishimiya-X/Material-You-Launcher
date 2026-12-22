@@ -1,0 +1,29 @@
+; Wraps the silent installer and the Material 3 setup window into one file
+Unicode true
+!include "LogicLib.nsh"
+SilentInstall silent
+RequestExecutionLevel user
+Name "@Launcher_DisplayName@"
+Icon "../@Launcher_Branding_ICO@"
+OutFile "../MaterialMinecraftLauncher-Installer.exe"
+
+Section
+  InitPluginsDir
+  SetOutPath $PLUGINSDIR
+  File "@Launcher_APP_BINARY_NAME@_setup.exe"
+  File "qt.conf"
+  File *.dll
+  File /r "platforms"
+  File /r "styles"
+  File /r "imageformats"
+  File "/oname=$PLUGINSDIR\inner-setup.exe" "../MaterialMinecraftLauncher-Setup.exe"
+
+  ClearErrors
+  ExecWait '"$PLUGINSDIR\@Launcher_APP_BINARY_NAME@_setup.exe" "$PLUGINSDIR\inner-setup.exe" "@Launcher_CommonName@" "@Launcher_DisplayName@" "@Launcher_APP_BINARY_NAME@"' $0
+  ${If} ${Errors}
+  ${OrIf} $0 != 0
+    ; the window could not start (missing runtime): use the classic installer
+    ExecWait '"$PLUGINSDIR\inner-setup.exe"'
+  ${EndIf}
+  SetOutPath $TEMP
+SectionEnd

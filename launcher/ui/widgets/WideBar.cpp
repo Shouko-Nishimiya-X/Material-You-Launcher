@@ -107,6 +107,16 @@ class ActionButton : public QToolButton {
         initStyleOption(&option);
         const bool pressed = option.state & QStyle::State_Sunken;
         option.state &= ~QStyle::State_MouseOver;
+        // hovered buttons rise above the rest
+        option.rect.adjust(1, 3, -1, -2);
+        const qreal lift = isEnabled() && !pressed ? m_hoverProgress : 0.0;
+        if (lift > 0.01) {
+            painter.setRenderHint(QPainter::Antialiasing);
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(QColor(0, 0, 0, qRound(140 * lift)));
+            painter.drawRoundedRect(option.rect.translated(0, 2), 14, 14);
+            painter.translate(0, -3 * lift);
+        }
         if (m_hoverProgress > 0.01 || pressed) {
             QColor tint = palette().color(QPalette::Highlight);
             tint.setAlpha(qBound(0, qRound(42 * m_hoverProgress) + (pressed ? 38 : 0), 88));

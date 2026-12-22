@@ -498,7 +498,11 @@ void HomeView::paintEvent(QPaintEvent*)
     for (int i = 0; i < kNavCount; ++i) {
         const QRect r = navRect(i);
         // Restore the rotating, morphing expressive forms on the navigation rail.
-        const QPointF c(r.x() + 48.0, r.y() + 22.0);
+        const double lift = glow(Nav + i);
+        const QPointF c(r.x() + 48.0, r.y() + 22.0 - 4 * lift);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, qRound(110 * lift)));
+        p.drawEllipse(c + QPointF(0, 7 * lift + 2), 20, 19);
         const int lobes[] = { 9, 4, 8, 5, 10, 6 };
         const bool current = i == 0;
         const double h = glow(Nav + i);

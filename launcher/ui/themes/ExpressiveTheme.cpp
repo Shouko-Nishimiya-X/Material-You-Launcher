@@ -52,8 +52,8 @@ QToolButton:pressed, QToolButton:checked { background: #4a4458; border-radius: 8
 QGroupBox { border: 1px solid #49454f; border-radius: 16px; margin-top: 20px; padding-top: 8px; }
 QGroupBox::title { subcontrol-origin: margin; left: 12px; }
 QMenu { background: #211f26; border: 1px solid #49454f; padding: 6px; }
-QMenu::item { padding: 6px 20px; border-radius: 10px; }
-QMenu::item:selected { background: #4a4458; }
+QMenu::item { padding: 6px 20px; border-radius: 10px; border-bottom: 3px solid transparent; }
+QMenu::item:selected { background: #554e64; border-bottom: 3px solid #0b0a0d; }
 QTabBar::tab { padding: 8px 18px; border-radius: 16px; margin: 2px; }
 QTabBar::tab:selected { background: #4a4458; }
 QScrollBar:vertical { width: 10px; background: transparent; }

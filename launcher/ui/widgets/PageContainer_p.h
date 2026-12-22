@@ -18,6 +18,7 @@
 #include "ui/themes/Monet.h"
 #include <QElapsedTimer>
 #include <QEvent>
+#include <QHash>
 #include <QPainter>
 #include <QTimer>
 #include <QtMath>
@@ -52,7 +53,15 @@ class PageViewDelegate : public QStyledItemDelegate {
         p->save();
         p->setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
         p->setPen(Qt::NoPen);
-        const QRectF r = QRectF(option.rect).adjusted(4, 2, -4, -2);
+        // the hovered item rises and casts a shadow
+        double& lift = m_lift[index.row()];
+        lift += ((hover ? 1.0 : 0.0) - lift) * 0.35;
+        QRectF r = QRectF(option.rect).adjusted(4, 3, -4, -3);
+        if (lift > 0.02) {
+            p->setBrush(QColor(0, 0, 0, qRound(130 * lift)));
+            p->drawRoundedRect(r.translated(0, 2 * lift), r.height() / 2, r.height() / 2);
+            r.translate(0, -2 * lift);
+        }
         if (selected || hover) {
             QRectF pill = r;
             pill.setWidth(r.width() * (0.4 + 0.6 * grow));
@@ -92,6 +101,7 @@ class PageViewDelegate : public QStyledItemDelegate {
 
    private:
     mutable int m_row = -1;
+    mutable QHash<int, double> m_lift;
     mutable qint64 m_since = 0;
     QElapsedTimer m_clock;
 
