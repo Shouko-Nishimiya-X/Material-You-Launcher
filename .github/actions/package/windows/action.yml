@@ -175,48 +175,6 @@ runs:
         exclude-azure-developer-cli-credential: true
         exclude-interactive-browser-credential: true
 
-    - name: Package Material installer
-      shell: pwsh
-      env:
-        BUILD_DIR: build
-        INSTALL_DIR: install
-      run: |
-        $workspace = $env:GITHUB_WORKSPACE
-        $installDir = Join-Path $workspace $env:INSTALL_DIR
-        $classicInstaller = Join-Path $workspace "MaterialMinecraftLauncher-Setup.exe"
-        $stagedInstaller = Join-Path $installDir "MaterialMinecraftLauncher-Setup.exe"
-        $wrapperScript = Join-Path $workspace "$($env:BUILD_DIR)/program_info/win_setup_ui.nsi"
-        $wrapperOutput = Join-Path $workspace "MaterialMinecraftLauncher-Installer.exe"
-
-        if (!(Test-Path -LiteralPath $classicInstaller -PathType Leaf)) {
-          throw "Classic installer was not generated: $classicInstaller"
-        }
-        if (!(Test-Path -LiteralPath $wrapperScript -PathType Leaf)) {
-          throw "Material installer script was not generated: $wrapperScript"
-        }
-        if (!(Test-Path -LiteralPath $installDir -PathType Container)) {
-          throw "Install directory does not exist: $installDir"
-        }
-
-        # NSIS File inputs are resolved from the current working directory when -NOCD is used.
-        # Stage the classic installer beside the runtime files before building the wrapper.
-        Copy-Item -LiteralPath $classicInstaller -Destination $stagedInstaller -Force
-
-        Push-Location $installDir
-        try {
-          makensis -NOCD $wrapperScript
-          if ($LASTEXITCODE -ne 0) {
-            throw "NSIS failed to build the Material installer (exit code $LASTEXITCODE)."
-          }
-        }
-        finally {
-          Pop-Location
-        }
-
-        if (!(Test-Path -LiteralPath $wrapperOutput -PathType Leaf)) {
-          throw "Material installer output was not created: $wrapperOutput"
-        }
-
     - name: Upload binary zip
       uses: actions/upload-artifact@v7
       with:
@@ -233,6 +191,4 @@ runs:
       uses: actions/upload-artifact@v7
       with:
         name: MaterialMinecraftLauncher-${{ inputs.artifact-name }}-Setup-${{ inputs.version }}-${{ inputs.build-type }}
-        path: |
-          MaterialMinecraftLauncher-Setup.exe
-          MaterialMinecraftLauncher-Installer.exe
+        path: MaterialMinecraftLauncher-Setup.exe

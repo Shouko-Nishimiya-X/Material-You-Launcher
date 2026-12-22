@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "HomeView.h"
 #include "Application.h"
+#include "InstanceList.h"
+#include "LaunchController.h"
+#include "minecraft/MinecraftInstance.h"
 #include "settings/SettingsObject.h"
 #include "LoadingIndicator.h"
 #include "ui/themes/Monet.h"
@@ -109,6 +112,18 @@ void icon(QPainter& p, int kind, QPointF c, const QColor& color)
                 path.addEllipse(QPointF(x, 0), 2.6, 2.6);
     }
     p.fillPath(path.translated(c), color);
+}
+
+// 0 not running, 1 starting, 2 game open
+int runState(const QModelIndex& index)
+{
+    if (!index.isValid())
+        return 0;
+    auto* instance = APPLICATION->instances()->getInstanceById(index.data(InstanceList::InstanceIDRole).toString());
+    if (!instance || !instance->isRunning())
+        return 0;
+    const auto* controller = instance->launchController();
+    return controller && !controller->isGameOpen() ? 1 : 2;
 }
 
 void box(QPainter& p, const QRectF& r, int radius, const QColor& color)
@@ -321,7 +336,7 @@ void HomeView::pollDownload()
 {
     QWidget* dialog = nullptr;
     for (auto* widget : QApplication::topLevelWidgets())
-        if (widget->isVisible() && widget->inherits("ProgressDialog"))
+        if (widget->isVisible() && (widget->inherits("ProgressDialog") || widget->inherits("LaunchScreen")))
             dialog = widget;
 
     const auto* source = dialog ? dialog->findChild<QProgressBar*>("globalProgressBar") : nullptr;
@@ -604,6 +619,12 @@ void HomeView::paintEvent(QPaintEvent*)
         index.data(Qt::DecorationRole).value<QIcon>().paint(&p, QRect(center - QPoint(27, 27), QSize(54, 54)));
         text(p, QRectF(static_cast<qreal>(d.x() + 12), static_cast<qreal>(d.y() + 136), static_cast<qreal>(d.width() - 24), 26.0), index.data().toString(), 20, kText, Qt::AlignCenter, true);
         text(p, QRectF(static_cast<qreal>(d.x() + 12), static_cast<qreal>(d.y() + 164), static_cast<qreal>(d.width() - 24), 20.0), m_cache.value(index), 15, kMuted);
+        if (runState(index) != 0) {
+            // green dot on the cards of running instances
+            p.setPen(QPen(kCard, 3));
+            p.setBrush(QColor("#7ddc8a"));
+            p.drawEllipse(QPointF(d.x() + 24.0, d.y() + 24.0), 10, 10);
+        }
         if (selected || m_hoverCard == i) {
             const QRect menu = QRect(d.right() - 46, 10, 36, 36);
             box(p, menu, 18, m_hover == CardMenu ? kTonal : kContainer);
@@ -649,7 +670,8 @@ void HomeView::paintEvent(QPaintEvent*)
     p.translate(playRect().topLeft());
     p.scale(playRect().width() / 250.0, playRect().width() / 250.0);
     const QRect play(0, 0, 250, 88);
-    const bool ready = m_selection->currentIndex().isValid();
+    const int state = runState(m_selection->currentIndex());
+    const bool ready = m_selection->currentIndex().isValid() && state == 0;
     const double g = ready ? glow(Play) : 0;
     const double zoom = 1 + 0.03 * g - 0.06 * m_press;
     p.translate(play.center());
@@ -659,7 +681,7 @@ void HomeView::paintEvent(QPaintEvent*)
     // the bubble stays put, the shapes float inside it
     QPainterPath bubble;
     bubble.addRoundedRect(play, 30, 30);
-    p.fillPath(bubble, ready ? kPrimary : kCard);
+    p.fillPath(bubble, ready ? kPrimary : (state ? kContainer : kCard));
     if (m_keyboardFocus == Play) focusOutline(p, play, 30);
     if (ready) {
         p.save();
@@ -672,12 +694,26 @@ void HomeView::paintEvent(QPaintEvent*)
         p.restore();
     }
     const QPointF badge(play.x() + 58, play.y() + 44);
+    if (state != 0) {
+        blob(p, badge, 31, 9, kPrimary, m_time, state == 1 ? 1.8 : 0.4);
+        p.setPen(Qt::NoPen);
+        p.setBrush(kOnPrimary);
+        // three bouncing bars while the game is up
+        for (int i = 0; i < 3; ++i) {
+            const double h = 8 + 7 * qAbs(qSin(m_time * 3 + i * 1.1));
+            p.drawRoundedRect(QRectF(badge.x() - 11 + i * 8, badge.y() - h / 2, 5, h), 2.5, 2.5);
+        }
+        const QString label = state == 1 ? homeText("Starting…", "Iniciando…") : homeText("Running", "En Ejecución");
+        text(p, play.adjusted(94, 0, -8, 0), label, 23, kText, Qt::AlignCenter, true);
+        p.restore();
+    } else {
     blob(p, badge, 31 + 3 * g, 9, ready ? kOnPrimary : kTonal, m_time, ready ? 0.9 : 0);
     p.setPen(Qt::NoPen);
     p.setBrush(ready ? kPrimary : kMuted);
     p.drawPolygon(QPolygonF({ badge + QPointF(-7, -11), badge + QPointF(-7, 11), badge + QPointF(12, 0) }));
     text(p, play.adjusted(90, 0, -10, 0), homeText("Play", "Jugar"), 30, ready ? kOnPrimary : kMuted, Qt::AlignCenter, true);
     p.restore();
+    }
 
     // Keep the overlay clipped to the main surface and paint it above controls.
     if (m_snowEnabled && !m_snowflakes.isEmpty()) {
@@ -736,7 +772,7 @@ void HomeView::mouseReleaseEvent(QMouseEvent* event)
     const QPoint global = event->globalPosition().toPoint();
     if (hit == Add)
         emit addRequested();
-    else if (hit == Play && m_selection->currentIndex().isValid())
+    else if (hit == Play && m_selection->currentIndex().isValid() && runState(m_selection->currentIndex()) == 0)
         emit playRequested();
     else if (hit == Account)
         emit navRequested(2, global);
@@ -851,7 +887,7 @@ void HomeView::keyPressEvent(QKeyEvent* event)
         const int hit = m_keyboardFocus;
         if (hit == Add) emit addRequested();
         else if (hit == Account) emit navRequested(2, mapToGlobal(accountRect().center()));
-        else if (hit == Play && m_selection->currentIndex().isValid()) emit playRequested();
+        else if (hit == Play && m_selection->currentIndex().isValid() && runState(m_selection->currentIndex()) == 0) emit playRequested();
         else if (hit > Nav && hit < Nav + kNavCount)
             emit navRequested(hit - Nav, mapToGlobal(navRect(hit - Nav).center()));
         else if (hit >= Chip && hit < Chip + kChipCount) {

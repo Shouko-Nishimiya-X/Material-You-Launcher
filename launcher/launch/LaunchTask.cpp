@@ -94,6 +94,7 @@ void LaunchTask::onStepFinished()
     // initial -> just start the first step
     if (currentStep == -1) {
         currentStep++;
+        emit stepStarted(m_steps[currentStep].get());
         m_steps[currentStep]->start();
         return;
     }
@@ -106,6 +107,7 @@ void LaunchTask::onStepFinished()
         } else {
             currentStep++;
             step = m_steps[currentStep];
+            emit stepStarted(step.get());
             step->start();
         }
     } else {

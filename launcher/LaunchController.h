@@ -35,12 +35,14 @@
 
 #pragma once
 #include <tools/BaseProfiler.h>
+#include <QPointer>
 
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/auth/MinecraftAccount.h"
 #include "minecraft/launch/MinecraftTarget.h"
 
 class InstanceWindow;
+class LaunchScreen;
 
 enum class LaunchDecision { Undecided, Continue, Abort };
 
@@ -50,7 +52,10 @@ class LaunchController : public Task {
     void executeTask() override;
 
     LaunchController();
-    ~LaunchController() override = default;
+    ~LaunchController() override;
+
+    /** true once the Minecraft window is open */
+    bool isGameOpen() const { return m_gameOpen; }
 
     void setInstance(MinecraftInstance* instance) { m_instance = instance; }
 
@@ -87,6 +92,8 @@ class LaunchController : public Task {
     void onSucceeded();
     void onFailed(QString reason);
     void onProgressRequested(Task* task) const;
+    void cancelLaunch();
+    void onGameOpened();
 
    private:
     LaunchMode m_wantedLaunchMode = LaunchMode::Normal;
@@ -100,4 +107,6 @@ class LaunchController : public Task {
     AuthSessionPtr m_session = nullptr;
     LaunchTask* m_launcher = nullptr;
     MinecraftTarget::Ptr m_targetToJoin = nullptr;
+    QPointer<LaunchScreen> m_screen;
+    bool m_gameOpen = false;
 };

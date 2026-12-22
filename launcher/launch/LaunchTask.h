@@ -102,6 +102,9 @@ class LaunchTask : public Task {
 
     void requestProgress(Task* task);
 
+    /** a launch step is about to run */
+    void stepStarted(Task* step);
+
     void requestLogging();
 
    public slots:

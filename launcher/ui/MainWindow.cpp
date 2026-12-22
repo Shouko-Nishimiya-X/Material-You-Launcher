@@ -1893,6 +1893,15 @@ void MainWindow::instanceChanged(const QModelIndex& current, [[maybe_unused]] co
         updateInstanceToolIcon(m_selectedInstance->iconKey());
 
         updateLaunchButton();
+        if (m_selectedInstance->isRunning()) {
+            const bool spanish = APPLICATION->settings()->get("Language").toString().startsWith("es", Qt::CaseInsensitive);
+            ui->actionLaunchInstance->setText(spanish ? QString::fromUtf8("En Ejecución") : tr("Running"));
+        } else {
+            ui->actionLaunchInstance->setText(tr("&Launch"));
+        }
+        if (auto* homeView = findChild<HomeView*>()) {
+            homeView->refresh();
+        }
 
         APPLICATION->settings()->set("SelectedInstance", m_selectedInstance->id());
 

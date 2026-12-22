@@ -44,6 +44,7 @@
 #include "ui/InstanceWindow.h"
 #include "ui/dialogs/CustomLoginDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/dialogs/LaunchScreen.h"
 #include "ui/dialogs/ElybyLoginDialog.h"
 #include "ui/dialogs/MSALoginDialog.h"
 #include "ui/dialogs/ProfileSelectDialog.h"
@@ -413,7 +414,38 @@ void LaunchController::launchInstance()
                                  .arg(BuildConfig.LAUNCHER_DISPLAYNAME, BuildConfig.printableVersionString(), BuildConfig.BUILD_PLATFORM);
         m_launcher->prependStep(makeShared<TextPrint>(m_launcher, versionString + "\n", MessageLevel::Launcher));
     }
+    m_screen = new LaunchScreen(m_instance->name(), m_launcher, m_parentWidget);
+    connect(m_screen, &LaunchScreen::cancelRequested, this, &LaunchController::cancelLaunch);
+    connect(m_screen, &LaunchScreen::gameOpened, this, &LaunchController::onGameOpened);
+    m_screen->show();
+    m_screen->raise();
+
     m_launcher->start();
+}
+
+LaunchController::~LaunchController()
+{
+    delete m_screen.data();
+}
+
+void LaunchController::cancelLaunch()
+{
+    if (!m_launcher || !m_launcher->canAbort()) {
+        return;
+    }
+    // once the game process exists, ask before killing it
+    if (m_launcher->pid() > 0) {
+        abort();
+    } else {
+        m_launcher->abort();
+    }
+}
+
+void LaunchController::onGameOpened()
+{
+    m_gameOpen = true;
+    // makes the launch buttons repaint as "running"
+    emit m_instance->runningStatusChanged(m_instance->isRunning());
 }
 
 void LaunchController::readyForLaunch()
@@ -479,6 +511,11 @@ void LaunchController::onFailed(QString reason)
 
 void LaunchController::onProgressRequested(Task* task) const
 {
+    // the launch screen already shows this step's progress
+    if (m_screen) {
+        m_launcher->proceed();
+        return;
+    }
     ProgressDialog progDialog(m_parentWidget);
     progDialog.showSkipButton();
     m_launcher->proceed();

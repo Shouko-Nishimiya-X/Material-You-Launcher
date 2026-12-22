@@ -78,7 +78,6 @@ SectionEnd
 endif()
 
 configure_file(win_install.nsi.in win_install.nsi @ONLY)
-configure_file(win_setup_ui.nsi.in win_setup_ui.nsi @ONLY)
 
 if(SCDOC_FOUND)
     configure_file(${Launcher_APP_BINARY_NAME}.6.scd.in ${Launcher_APP_BINARY_NAME}.6.scd @ONLY)
