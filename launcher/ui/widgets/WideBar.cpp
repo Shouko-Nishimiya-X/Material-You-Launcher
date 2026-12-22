@@ -3,6 +3,12 @@
 #include <QContextMenuEvent>
 #include <QCryptographicHash>
 #include <QToolButton>
+#include <QEnterEvent>
+#include <QPainter>
+#include <QStyleOptionToolButton>
+#include <QStylePainter>
+#include <QVariantAnimation>
+#include <QEasingCurve>
 
 #include <algorithm>
 
@@ -12,8 +18,20 @@ class ActionButton : public QToolButton {
     ActionButton(QAction* action, QWidget* parent = nullptr, bool use_default_action = false)
         : QToolButton(parent), m_action(action), m_use_default_action(use_default_action)
     {
-        setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+        setMinimumWidth(0);
+        setMinimumHeight(34);
+        setMaximumHeight(42);
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        setAutoRaise(true);
+        setAttribute(Qt::WA_Hover);
         setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        m_hoverAnimation = new QVariantAnimation(this);
+        m_hoverAnimation->setDuration(145);
+        m_hoverAnimation->setEasingCurve(QEasingCurve::OutCubic);
+        connect(m_hoverAnimation, &QVariantAnimation::valueChanged, this, [this](const QVariant& value) {
+            m_hoverProgress = value.toReal();
+            update();
+        });
         // workaround for breeze and breeze forks
         setProperty("_kde_toolButton_alignment", Qt::AlignLeft);
 
@@ -46,9 +64,49 @@ class ActionButton : public QToolButton {
         setFocusPolicy(Qt::NoFocus);
     }
 
+   protected:
+    void enterEvent(QEnterEvent* event) override
+    {
+        animateHover(1.0);
+        QToolButton::enterEvent(event);
+    }
+
+    void leaveEvent(QEvent* event) override
+    {
+        animateHover(0.0);
+        QToolButton::leaveEvent(event);
+    }
+
+    void paintEvent(QPaintEvent*) override
+    {
+        QStylePainter painter(this);
+        QStyleOptionToolButton option;
+        initStyleOption(&option);
+        const bool pressed = option.state & QStyle::State_Sunken;
+        option.state &= ~QStyle::State_MouseOver;
+        if (m_hoverProgress > 0.01 || pressed) {
+            QColor tint = palette().color(QPalette::Highlight);
+            tint.setAlpha(qBound(0, qRound(42 * m_hoverProgress) + (pressed ? 38 : 0), 88));
+            painter.setPen(Qt::NoPen);
+            painter.setBrush(tint);
+            painter.drawRoundedRect(rect().adjusted(2, 1, -2, -1), 9, 9);
+        }
+        painter.drawComplexControl(QStyle::CC_ToolButton, option);
+    }
+
    private:
+    void animateHover(qreal target)
+    {
+        m_hoverAnimation->stop();
+        m_hoverAnimation->setStartValue(m_hoverProgress);
+        m_hoverAnimation->setEndValue(target);
+        m_hoverAnimation->start();
+    }
+
     QAction* m_action;
     bool m_use_default_action;
+    QVariantAnimation* m_hoverAnimation = nullptr;
+    qreal m_hoverProgress = 0.0;
 };
 
 WideBar::WideBar(const QString& title, QWidget* parent) : QToolBar(title, parent)
