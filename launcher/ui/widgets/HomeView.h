@@ -73,6 +73,7 @@ class HomeView : public QWidget {
     int m_scroll = 0;
     int m_scrollTarget = 0;
     int m_hover = -1;
+    int m_hoverCard = -1;
     int m_pressed = -1;
     QHash<int, double> m_glow;  // eased hover amount per hit target
     double m_press = 0;
