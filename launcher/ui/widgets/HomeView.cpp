@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "HomeView.h"
 #include "LoadingIndicator.h"
+#include "ui/themes/Monet.h"
 #include "WavyProgressBar.h"
 
 #include <QApplication>
@@ -15,7 +16,7 @@
 #include <QtMath>
 
 namespace {
-const QColor kBg("#141218"), kPanel("#1d1b20"), kCard("#2b2930"), kTonal("#4a4458"), kContainer("#4f378b"), kPrimary("#d0bcff"),
+QColor kBg("#141218"), kPanel("#1d1b20"), kCard("#2b2930"), kTonal("#4a4458"), kContainer("#4f378b"), kPrimary("#d0bcff"),
     kOnPrimary("#381e72"), kText("#e6e0e9"), kMuted("#cac4d0");
 const QStringList kChips{ "Todas", "Fabric", "Forge", "Vanilla" };
 const QStringList kNav{ "Inicio", "Mods", "Cuentas", "Noticias", "Ajustes", "Más" };
@@ -121,6 +122,13 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     , m_indicator(new LoadingIndicator(this))
     , m_bar(new WavyProgressBar(this))
 {
+    // done here and not at load time: reading the wallpaper needs the application to exist
+    static const bool tinted = [] {
+        for (QColor* color : { &kBg, &kPanel, &kCard, &kTonal, &kContainer, &kPrimary, &kOnPrimary, &kText, &kMuted })
+            *color = Monet::tint(*color);
+        return true;
+    }();
+    Q_UNUSED(tinted)
     setMinimumSize(qRound(940 * kScale), qRound(520 * kScale));
     setMouseTracking(true);
     m_clock.start();
@@ -135,7 +143,7 @@ HomeView::HomeView(QItemSelectionModel* selection, std::function<QString(const Q
     poll->start(150);
     setFocusPolicy(Qt::StrongFocus);
     m_search->setPlaceholderText(tr("Buscar instancias…"));
-    m_search->setStyleSheet("background:#36343b;color:#e6e0e9;border:none;border-radius:19px;padding:0 18px;");
+    m_search->setStyleSheet(Monet::tintSheet("background:#36343b;color:#e6e0e9;border:none;border-radius:19px;padding:0 18px;"));
     connect(m_search, &QLineEdit::textChanged, this, [this] {
         m_scroll = m_scrollTarget = 0;
         m_enter = 0;
@@ -306,15 +314,15 @@ void HomeView::paintEvent(QPaintEvent*)
             QRectF target(QPointF(), QSizeF(m_photo.size()).scaled(panel.size(), Qt::KeepAspectRatioByExpanding));
             target.moveCenter(QRectF(panel).center());
             p.drawPixmap(target, m_photo, m_photo.rect());
-            p.fillRect(panel, QColor(20, 18, 24, 140));  // keeps the text readable
+            p.fillRect(panel, Monet::tint(QColor(20, 18, 24, 140)));  // keeps the text readable
         }
         const auto at = [&panel](double x, double y) { return QPointF(panel.x() + panel.width() * x, panel.y() + panel.height() * y); };
         const double t = m_time;
-        blob(p, at(0.92, 0.12) + QPointF(30 * qSin(t * 0.5), 20 * qCos(t * 0.4)), 120, 8, QColor(208, 188, 255, 30), t, 0.25);
-        blob(p, at(0.62, 0.62) + QPointF(45 * qCos(t * 0.3), 30 * qSin(t * 0.45)), 90, 4, QColor(239, 184, 200, 28), t, -0.35);
-        blob(p, at(0.10, 0.85) + QPointF(25 * qSin(t * 0.6), 25 * qSin(t * 0.35)), 110, 9, QColor(79, 55, 139, 90), t, 0.3);
-        blob(p, at(0.38, 0.28) + QPointF(35 * qCos(t * 0.45), 22 * qCos(t * 0.6)), 56, 5, QColor(255, 255, 255, 14), t, -0.5);
-        blob(p, at(0.84, 0.70) + QPointF(28 * qSin(t * 0.35), 35 * qCos(t * 0.5)), 64, 10, QColor(208, 188, 255, 24), t, 0.45);
+        blob(p, at(0.92, 0.12) + QPointF(30 * qSin(t * 0.5), 20 * qCos(t * 0.4)), 120, 8, Monet::tint(QColor(208, 188, 255, 30)), t, 0.25);
+        blob(p, at(0.62, 0.62) + QPointF(45 * qCos(t * 0.3), 30 * qSin(t * 0.45)), 90, 4, Monet::tint(QColor(239, 184, 200, 28)), t, -0.35);
+        blob(p, at(0.10, 0.85) + QPointF(25 * qSin(t * 0.6), 25 * qSin(t * 0.35)), 110, 9, Monet::tint(QColor(79, 55, 139, 90)), t, 0.3);
+        blob(p, at(0.38, 0.28) + QPointF(35 * qCos(t * 0.45), 22 * qCos(t * 0.6)), 56, 5, Monet::tint(QColor(255, 255, 255, 14)), t, -0.5);
+        blob(p, at(0.84, 0.70) + QPointF(28 * qSin(t * 0.35), 35 * qCos(t * 0.5)), 64, 10, Monet::tint(QColor(208, 188, 255, 24)), t, 0.45);
         p.restore();
     }
     const auto glow = [this](int id) { return m_glow.value(id); };
@@ -350,12 +358,12 @@ void HomeView::paintEvent(QPaintEvent*)
         const QPointF o = row.topLeft();
         QPainterPath bubble;
         bubble.addRoundedRect(row, 24, 24);
-        p.fillPath(bubble, QColor("#36343b"));
+        p.fillPath(bubble, Monet::tint(QColor("#36343b")));
         p.save();
         p.setClipPath(bubble);
-        blob(p, o + QPointF(14 + 8 * qSin(m_time * 0.7), 10 + 6 * qCos(m_time * 0.9)), 24, 9, QColor(208, 188, 255, 120), m_time, 0.7);
-        blob(p, o + QPointF(row.width() * 0.5 + 40 * qSin(m_time * 0.4), 44 + 4 * qSin(m_time)), 22, 4, QColor(239, 184, 200, 110), m_time, -0.9);
-        blob(p, o + QPointF(row.width() - 16 + 8 * qCos(m_time * 0.6), 34 + 8 * qSin(m_time * 0.8)), 28, 8, QColor(255, 255, 255, 60), m_time, 0.5);
+        blob(p, o + QPointF(14 + 8 * qSin(m_time * 0.7), 10 + 6 * qCos(m_time * 0.9)), 24, 9, Monet::tint(QColor(208, 188, 255, 120)), m_time, 0.7);
+        blob(p, o + QPointF(row.width() * 0.5 + 40 * qSin(m_time * 0.4), 44 + 4 * qSin(m_time)), 22, 4, Monet::tint(QColor(239, 184, 200, 110)), m_time, -0.9);
+        blob(p, o + QPointF(row.width() - 16 + 8 * qCos(m_time * 0.6), 34 + 8 * qSin(m_time * 0.8)), 28, 8, Monet::tint(QColor(255, 255, 255, 60)), m_time, 0.5);
         p.restore();
     }
     for (int i = 0; i < kChips.size(); ++i) {
@@ -364,7 +372,7 @@ void HomeView::paintEvent(QPaintEvent*)
         text(p, chipRect(i), kChips[i], 14, on ? kOnPrimary : kMuted);
     }
 
-    const QColor colors[] = { kPrimary, QColor("#efb8c8"), QColor("#a8dab5"), QColor("#f2c98a"), QColor("#9ecaff") };
+    const QColor colors[] = { kPrimary, Monet::tint(QColor("#efb8c8")), Monet::tint(QColor("#a8dab5")), Monet::tint(QColor("#f2c98a")), Monet::tint(QColor("#9ecaff")) };
     const int shapes[] = { 9, 4, 8, 5, 10 };
     const auto items = visibleItems();
     p.save();
@@ -458,9 +466,9 @@ void HomeView::paintEvent(QPaintEvent*)
         p.setClipPath(bubble);
         const double t = m_time * (1 + g);
         const QPointF o = play.topLeft();
-        blob(p, o + QPointF(215 + 14 * qSin(t * 0.8), 20 + 10 * qCos(t * 0.6)), 46, 8, QColor(255, 255, 255, 95), m_time, 0.6);
-        blob(p, o + QPointF(170 + 18 * qCos(t * 0.5), 86 + 6 * qSin(t)), 30, 4, QColor(239, 184, 200, 190), m_time, -0.9);
-        blob(p, o + QPointF(22 + 8 * qSin(t * 0.7), 14 + 8 * qSin(t * 0.9)), 26, 5, QColor(79, 55, 139, 60), m_time, 0.8);
+        blob(p, o + QPointF(215 + 14 * qSin(t * 0.8), 20 + 10 * qCos(t * 0.6)), 46, 8, Monet::tint(QColor(255, 255, 255, 95)), m_time, 0.6);
+        blob(p, o + QPointF(170 + 18 * qCos(t * 0.5), 86 + 6 * qSin(t)), 30, 4, Monet::tint(QColor(239, 184, 200, 190)), m_time, -0.9);
+        blob(p, o + QPointF(22 + 8 * qSin(t * 0.7), 14 + 8 * qSin(t * 0.9)), 26, 5, Monet::tint(QColor(79, 55, 139, 60)), m_time, 0.8);
         p.restore();
     }
     const QPointF badge(play.x() + 58, play.y() + 44);

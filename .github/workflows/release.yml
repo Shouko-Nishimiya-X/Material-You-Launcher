@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: "true"
-          path: "FreesmLauncher-source"
+          path: "MaterialMinecraftLauncher-source"
       - name: Download artifacts
         uses: actions/download-artifact@v8
       - name: Grab and store version
@@ -43,40 +43,40 @@ jobs:
           echo "VERSION=$tag_name" >> $GITHUB_ENV
       - name: Package artifacts properly
         run: |
-          mv ${{ github.workspace }}/FreesmLauncher-source FreesmLauncher-${{ env.VERSION }}
-          mv FreesmLauncher-Linux-Qt6-Portable*/FreesmLauncher-portable.tar.gz FreesmLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv FreesmLauncher-Linux-aarch64-Qt6-Portable*/FreesmLauncher-portable.tar.gz FreesmLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv FreesmLauncher-*.AppImage/FreesmLauncher-*-x86_64.AppImage FreesmLauncher-Linux-x86_64.AppImage
-          mv FreesmLauncher-*.AppImage.zsync/FreesmLauncher-*-x86_64.AppImage.zsync FreesmLauncher-Linux-x86_64.AppImage.zsync
-          mv FreesmLauncher-*.AppImage/FreesmLauncher-*-aarch64.AppImage FreesmLauncher-Linux-aarch64.AppImage
-          mv FreesmLauncher-*.AppImage.zsync/FreesmLauncher-*-aarch64.AppImage.zsync FreesmLauncher-Linux-aarch64.AppImage.zsync
-          mv FreesmLauncher-macOS*/FreesmLauncher.zip FreesmLauncher-macOS-${{ env.VERSION }}.zip
-          mv FreesmLauncher-macOS*/FreesmLauncher.dmg FreesmLauncher-macOS-${{ env.VERSION }}.dmg
+          mv ${{ github.workspace }}/MaterialMinecraftLauncher-source MaterialMinecraftLauncher-${{ env.VERSION }}
+          mv MaterialMinecraftLauncher-Linux-Qt6-Portable*/MaterialMinecraftLauncher-portable.tar.gz MaterialMinecraftLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
+          mv MaterialMinecraftLauncher-Linux-aarch64-Qt6-Portable*/MaterialMinecraftLauncher-portable.tar.gz MaterialMinecraftLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
+          mv MaterialMinecraftLauncher-*.AppImage/MaterialMinecraftLauncher-*-x86_64.AppImage MaterialMinecraftLauncher-Linux-x86_64.AppImage
+          mv MaterialMinecraftLauncher-*.AppImage.zsync/MaterialMinecraftLauncher-*-x86_64.AppImage.zsync MaterialMinecraftLauncher-Linux-x86_64.AppImage.zsync
+          mv MaterialMinecraftLauncher-*.AppImage/MaterialMinecraftLauncher-*-aarch64.AppImage MaterialMinecraftLauncher-Linux-aarch64.AppImage
+          mv MaterialMinecraftLauncher-*.AppImage.zsync/MaterialMinecraftLauncher-*-aarch64.AppImage.zsync MaterialMinecraftLauncher-Linux-aarch64.AppImage.zsync
+          mv MaterialMinecraftLauncher-macOS*/MaterialMinecraftLauncher.zip MaterialMinecraftLauncher-macOS-${{ env.VERSION }}.zip
+          mv MaterialMinecraftLauncher-macOS*/MaterialMinecraftLauncher.dmg MaterialMinecraftLauncher-macOS-${{ env.VERSION }}.dmg
 
-          tar --exclude='.git' -czf FreesmLauncher-${{ env.VERSION }}.tar.gz FreesmLauncher-${{ env.VERSION }}
+          tar --exclude='.git' -czf MaterialMinecraftLauncher-${{ env.VERSION }}.tar.gz MaterialMinecraftLauncher-${{ env.VERSION }}
 
-          for d in FreesmLauncher-Windows-MSVC*; do
+          for d in MaterialMinecraftLauncher-Windows-MSVC*; do
             cd "${d}" || continue
             LEGACY="$(echo -n ${d} | grep -o Legacy || true)"
             ARM64="$(echo -n ${d} | grep -o arm64 || true)"
             INST="$(echo -n ${d} | grep -o Setup || true)"
             PORT="$(echo -n ${d} | grep -o Portable || true)"
-            NAME="FreesmLauncher-Windows-MSVC"
+            NAME="MaterialMinecraftLauncher-Windows-MSVC"
             test -z "${LEGACY}" || NAME="${NAME}-Legacy"
             test -z "${ARM64}" || NAME="${NAME}-arm64"
             test -z "${PORT}" || NAME="${NAME}-Portable"
-            test -z "${INST}" || mv FreesmLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
+            test -z "${INST}" || mv MaterialMinecraftLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
             test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
             cd ..
           done
 
-          for d in FreesmLauncher-Windows-MinGW-w64*; do
+          for d in MaterialMinecraftLauncher-Windows-MinGW-w64*; do
             cd "${d}" || continue
             INST="$(echo -n ${d} | grep -o Setup || true)"
             PORT="$(echo -n ${d} | grep -o Portable || true)"
-            NAME="FreesmLauncher-Windows-MinGW-w64"
+            NAME="MaterialMinecraftLauncher-Windows-MinGW-w64"
             test -z "${PORT}" || NAME="${NAME}-Portable"
-            test -z "${INST}" || mv FreesmLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
+            test -z "${INST}" || mv MaterialMinecraftLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
             test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
             cd ..
           done
@@ -87,26 +87,26 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           tag_name: ${{ github.ref }}
-          name: Freesm Launcher ${{ env.VERSION }}
+          name: Material Minecraft Launcher ${{ env.VERSION }}
           draft: true
           prerelease: false
           fail_on_unmatched_files: true
           files: |
-            FreesmLauncher-Linux-x86_64.AppImage
-            FreesmLauncher-Linux-x86_64.AppImage.zsync
-            FreesmLauncher-Linux-aarch64.AppImage
-            FreesmLauncher-Linux-aarch64.AppImage.zsync
-            FreesmLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-            FreesmLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
-            FreesmLauncher-Windows-MinGW-w64-${{ env.VERSION }}.zip
-            FreesmLauncher-Windows-MinGW-w64-Portable-${{ env.VERSION }}.zip
-            FreesmLauncher-Windows-MinGW-w64-Setup-${{ env.VERSION }}.exe
-            FreesmLauncher-Windows-MSVC-arm64-${{ env.VERSION }}.zip
-            FreesmLauncher-Windows-MSVC-arm64-Portable-${{ env.VERSION }}.zip
-            FreesmLauncher-Windows-MSVC-arm64-Setup-${{ env.VERSION }}.exe
-            FreesmLauncher-Windows-MSVC-${{ env.VERSION }}.zip
-            FreesmLauncher-Windows-MSVC-Portable-${{ env.VERSION }}.zip
-            FreesmLauncher-Windows-MSVC-Setup-${{ env.VERSION }}.exe
-            FreesmLauncher-macOS-${{ env.VERSION }}.zip
-            FreesmLauncher-macOS-${{ env.VERSION }}.dmg
-            FreesmLauncher-${{ env.VERSION }}.tar.gz
+            MaterialMinecraftLauncher-Linux-x86_64.AppImage
+            MaterialMinecraftLauncher-Linux-x86_64.AppImage.zsync
+            MaterialMinecraftLauncher-Linux-aarch64.AppImage
+            MaterialMinecraftLauncher-Linux-aarch64.AppImage.zsync
+            MaterialMinecraftLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
+            MaterialMinecraftLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
+            MaterialMinecraftLauncher-Windows-MinGW-w64-${{ env.VERSION }}.zip
+            MaterialMinecraftLauncher-Windows-MinGW-w64-Portable-${{ env.VERSION }}.zip
+            MaterialMinecraftLauncher-Windows-MinGW-w64-Setup-${{ env.VERSION }}.exe
+            MaterialMinecraftLauncher-Windows-MSVC-arm64-${{ env.VERSION }}.zip
+            MaterialMinecraftLauncher-Windows-MSVC-arm64-Portable-${{ env.VERSION }}.zip
+            MaterialMinecraftLauncher-Windows-MSVC-arm64-Setup-${{ env.VERSION }}.exe
+            MaterialMinecraftLauncher-Windows-MSVC-${{ env.VERSION }}.zip
+            MaterialMinecraftLauncher-Windows-MSVC-Portable-${{ env.VERSION }}.zip
+            MaterialMinecraftLauncher-Windows-MSVC-Setup-${{ env.VERSION }}.exe
+            MaterialMinecraftLauncher-macOS-${{ env.VERSION }}.zip
+            MaterialMinecraftLauncher-macOS-${{ env.VERSION }}.dmg
+            MaterialMinecraftLauncher-${{ env.VERSION }}.tar.gz

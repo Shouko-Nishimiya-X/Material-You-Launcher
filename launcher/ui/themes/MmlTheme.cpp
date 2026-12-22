@@ -32,21 +32,21 @@
  *      See the License for the specific language governing permissions and
  *      limitations under the License.
  */
-#include "FreesmTheme.h"
+#include "MmlTheme.h"
 
 #include <QObject>
 
-QString FreesmTheme::id()
+QString MmlTheme::id()
 {
-    return "freesm";
+    return "mml";
 }
 
-QString FreesmTheme::name()
+QString MmlTheme::name()
 {
-    return QObject::tr("Freesm Dark");
+    return QObject::tr("Mml Dark");
 }
 
-QPalette FreesmTheme::colorScheme()
+QPalette MmlTheme::colorScheme()
 {
     QPalette darkPalette;
     darkPalette.setColor(QPalette::Window, QColor(30, 30, 46));
@@ -66,22 +66,22 @@ QPalette FreesmTheme::colorScheme()
     return fadeInactive(darkPalette, fadeAmount(), fadeColor());
 }
 
-double FreesmTheme::fadeAmount()
+double MmlTheme::fadeAmount()
 {
     return 0.5;
 }
 
-QColor FreesmTheme::fadeColor()
+QColor MmlTheme::fadeColor()
 {
     return QColor(108, 112, 134);
 }
 
-bool FreesmTheme::hasStyleSheet()
+bool MmlTheme::hasStyleSheet()
 {
     return true;
 }
 
-QString FreesmTheme::appStyleSheet()
+QString MmlTheme::appStyleSheet()
 {
     return "QMainWindow, QDockWidget {background-color: #11111b;}QWidget {border-color: rgba(255, 255, 255, 8);font-family: \"Segoe UI "
            "Variable Text Semibold\", serif;border-radius: 4px;}QObject, QObject::separator, QObject::handle, QObject::tab-bar, "
@@ -281,7 +281,7 @@ QString FreesmTheme::appStyleSheet()
            "15px;}QSizeGrip {height: 0px;width: 0px;}QToolTip {border: 1px solid #181825;color: white;padding: 2px;border-radius: "
            "3px;background: #181825;}QListView {padding: 5px;}";
 }
-QString FreesmTheme::tooltip()
+QString MmlTheme::tooltip()
 {
     return "";
 }

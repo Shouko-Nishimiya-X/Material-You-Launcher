@@ -56,6 +56,13 @@
 AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new Ui::AccountListPage)
 {
     ui->setupUi(this);
+    // the downloaded translations do not include these two actions
+    if (APPLICATION->settings()->get("Language").toString().startsWith("es")) {
+        ui->actionAddElyby->setText("Añadir Ely.by");
+        ui->actionAddElyby->setToolTip("Añadir cuenta de Ely.by");
+        ui->actionAddCustom->setText("Añadir personalizada");
+        ui->actionAddCustom->setToolTip("Añadir cuenta de un sistema de autenticación propio");
+    }
     const std::pair<QAction*, const char*> icons[] = {
         { ui->actionAddMicrosoft, "new" },   { ui->actionAddOffline, "new" },   { ui->actionAddElyby, "new" },
         { ui->actionAddCustom, "new" },      { ui->actionRefresh, "refresh" },  { ui->actionRemove, "delete" },

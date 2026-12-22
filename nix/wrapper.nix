@@ -3,7 +3,7 @@
   symlinkJoin,
   kdePackages,
   addDriverRunpath,
-  freesmlauncher-unwrapped,
+  materialminecraftlauncher-unwrapped,
   stdenv,
   alsa-lib,
   flite,
@@ -50,7 +50,7 @@ assert lib.assertMsg (
 ) "textToSpeechSupport only has an effect on Linux."; let
   isLinux = stdenv.hostPlatform.isLinux;
 
-  launcher = freesmlauncher-unwrapped.override {
+  launcher = materialminecraftlauncher-unwrapped.override {
     inherit msaClientID gamemodeSupport;
   };
 
@@ -82,7 +82,7 @@ assert lib.assertMsg (
     ++ lib.optionals controllerSupport [libusb1];
 in
   symlinkJoin {
-    pname = "freesmlauncher";
+    pname = "materialminecraftlauncher";
     inherit (launcher) version meta;
     paths = [launcher];
     nativeBuildInputs = [kdePackages.wrapQtAppsHook];
@@ -95,7 +95,7 @@ in
     '';
 
     qtWrapperArgs =
-      lib.optional (jdks != []) "--prefix FREESMLAUNCHER_JAVA_PATHS : ${lib.makeSearchPath "bin/java" jdks}"
+      lib.optional (jdks != []) "--prefix MMLLAUNCHER_JAVA_PATHS : ${lib.makeSearchPath "bin/java" jdks}"
       ++ lib.optionals isLinux [
         "--prefix PATH : ${lib.makeBinPath runtimePrograms}"
         "--prefix LD_LIBRARY_PATH : ${addDriverRunpath.driverLink}/lib:${lib.makeLibraryPath runtimeLibs}"

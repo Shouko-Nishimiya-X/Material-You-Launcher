@@ -899,12 +899,14 @@ SET(LAUNCHER_SOURCES
     ui/themes/FusionTheme.h
     ui/themes/ExpressiveTheme.cpp
     ui/themes/ExpressiveTheme.h
-    ui/themes/FreesmTheme.cpp
-    ui/themes/FreesmTheme.h
+    ui/themes/Monet.cpp
+    ui/themes/Monet.h
+    ui/themes/MmlTheme.cpp
+    ui/themes/MmlTheme.h
     ui/themes/GruvboxTheme.cpp
     ui/themes/GruvboxTheme.h
-    ui/themes/FreesmLightTheme.cpp
-    ui/themes/FreesmLightTheme.h
+    ui/themes/MmlLightTheme.cpp
+    ui/themes/MmlLightTheme.h
     ui/themes/BrightTheme.cpp
     ui/themes/BrightTheme.h
     ui/themes/CustomTheme.cpp

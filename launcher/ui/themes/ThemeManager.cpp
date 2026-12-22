@@ -31,8 +31,8 @@
 #include "ui/themes/CustomTheme.h"
 #include "ui/themes/DarkTheme.h"
 #include "ui/themes/ExpressiveTheme.h"
-#include "ui/themes/FreesmLightTheme.h"
-#include "ui/themes/FreesmTheme.h"
+#include "ui/themes/MmlLightTheme.h"
+#include "ui/themes/MmlTheme.h"
 #include "ui/themes/GruvboxTheme.h"
 #include "ui/themes/SystemTheme.h"
 
@@ -285,13 +285,13 @@ void ThemeManager::initializeCatPacks()
         addCatPack(std::unique_ptr<CatPack>(new BasicCatPack(id, name)));
     }
 
-    QList<std::pair<QString, QString>> freesmCats{ { "typescript", QObject::tr("You should have used Typescript") },
+    QList<std::pair<QString, QString>> mmlCats{ { "typescript", QObject::tr("You should have used Typescript") },
                                                    { "miside-screenshot", QObject::tr("MiSide Screenshot") },
                                                    { "maxwell-christmas-gif", QObject::tr("Maxwell Christmas Cat") },
                                                    { "konata-gif", QObject::tr("Low-poly Konata") },
                                                    { "cucumbers", QObject::tr("Cucumbers") } };
-    for (const auto& [id, name] : freesmCats) {
-        addCatPack(std::make_unique<FreesmCatPack>(id, name));
+    for (const auto& [id, name] : mmlCats) {
+        addCatPack(std::make_unique<MmlCatPack>(id, name));
     }
 
     if (!m_catPacksFolder.mkpath(".")) {

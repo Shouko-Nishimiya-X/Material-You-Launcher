@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include "ui/themes/Monet.h"
 #include <QElapsedTimer>
 #include <QEvent>
 #include <QPainter>
@@ -31,7 +32,7 @@ class PageViewDelegate : public QStyledItemDelegate {
    public:
     PageViewDelegate(QObject* parent) : QStyledItemDelegate(parent) { m_clock.start(); }
 
-    static bool expressive(const QPalette& palette) { return palette.color(QPalette::Highlight) == QColor("#d0bcff"); }
+    static bool expressive(const QPalette& palette) { return palette.color(QPalette::Highlight) == Monet::tint(QColor("#d0bcff")); }
 
     // Material 3 Expressive navigation item: pill background and a rotating shape behind the icon
     void paint(QPainter* p, const QStyleOptionViewItem& option, const QModelIndex& index) const override
@@ -55,7 +56,7 @@ class PageViewDelegate : public QStyledItemDelegate {
         if (selected || hover) {
             QRectF pill = r;
             pill.setWidth(r.width() * (0.4 + 0.6 * grow));
-            p->setBrush(QColor(selected ? "#4f378b" : "#36343b"));
+            p->setBrush(Monet::tint(QColor(selected ? "#4f378b" : "#36343b")));
             p->drawRoundedRect(pill, pill.height() / 2, pill.height() / 2);
         }
 
@@ -69,21 +70,21 @@ class PageViewDelegate : public QStyledItemDelegate {
             const double radius = (selected ? 17.0 : 15.0) * (1 + 0.12 * qCos(n * a)) / 1.12;
             shape << center + QPointF(radius * qCos(a + spin), radius * qSin(a + spin));
         }
-        p->setBrush(QColor(selected ? "#d0bcff" : "#4a4458"));
+        p->setBrush(Monet::tint(QColor(selected ? "#d0bcff" : "#4a4458")));
         p->drawPolygon(shape);
 
         QPixmap icon = index.data(Qt::DecorationRole).value<QIcon>().pixmap(QSize(36, 36));
         {
             QPainter tint(&icon);
             tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
-            tint.fillRect(icon.rect(), QColor(selected ? "#381e72" : "#e8def8"));
+            tint.fillRect(icon.rect(), Monet::tint(QColor(selected ? "#381e72" : "#e8def8")));
         }
         p->drawPixmap(QRectF(center - QPointF(9, 9), QSizeF(18, 18)), icon, icon.rect());
 
         QFont font = option.font;
         font.setBold(selected);
         p->setFont(font);
-        p->setPen(QColor("#e6e0e9"));
+        p->setPen(Monet::tint(QColor("#e6e0e9")));
         p->drawText(r.adjusted(46, 0, -6, 0), Qt::AlignVCenter | Qt::AlignLeft, index.data().toString());
         p->restore();
     }

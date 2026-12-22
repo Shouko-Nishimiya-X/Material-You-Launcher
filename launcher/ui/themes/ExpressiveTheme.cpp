@@ -3,6 +3,8 @@
 
 #include <QObject>
 
+#include "Monet.h"
+
 QString ExpressiveTheme::name()
 {
     return QObject::tr("Material 3 Expressive");
@@ -25,12 +27,17 @@ QPalette ExpressiveTheme::colorScheme()
     p.setColor(QPalette::Highlight, QColor(208, 188, 255));
     p.setColor(QPalette::HighlightedText, QColor(56, 30, 114));
     p.setColor(QPalette::PlaceholderText, QColor(147, 143, 153));
+    for (auto group : { QPalette::Active, QPalette::Inactive, QPalette::Disabled })
+        for (int role = 0; role < QPalette::NColorRoles; ++role) {
+            const auto colorRole = static_cast<QPalette::ColorRole>(role);
+            p.setColor(group, colorRole, Monet::tint(p.color(group, colorRole)));
+        }
     return fadeInactive(p, fadeAmount(), fadeColor());
 }
 
 QString ExpressiveTheme::appStyleSheet()
 {
-    return R"(
+    return Monet::tintSheet(R"(
 QPushButton { background: #4a4458; color: #e8def8; border: none; border-radius: 16px; padding: 7px 20px; min-height: 18px; }
 QPushButton:hover { background: #554e64; }
 QPushButton:pressed { border-radius: 8px; }
@@ -38,6 +45,7 @@ QPushButton:default { background: #d0bcff; color: #381e72; }
 QPushButton:disabled { background: #2b2930; color: #79747e; }
 QLineEdit, QComboBox, QSpinBox { background: #36343b; border: 2px solid transparent; border-radius: 12px; padding: 5px 10px; }
 QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: #d0bcff; }
+QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: center right; width: 24px; border: none; background: transparent; }
 QToolButton { border: none; border-radius: 14px; padding: 5px; }
 QToolButton:hover { background: #36343b; }
 QToolButton:pressed, QToolButton:checked { background: #4a4458; border-radius: 8px; }
@@ -53,7 +61,7 @@ QScrollBar:horizontal { height: 10px; background: transparent; }
 QScrollBar::handle { background: #49454f; border-radius: 5px; min-height: 30px; min-width: 30px; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 WideBar { border: none; spacing: 4px; padding: 6px; }
-WideBar QToolButton { background: #2b2930; border-radius: 18px; padding: 8px 14px; min-width: 130px; text-align: left; }
+WideBar QToolButton { background: #2b2930; border-radius: 18px; padding: 8px 14px; min-height: 24px; min-width: 130px; text-align: left; }
 WideBar QToolButton:hover { background: #4a4458; }
 WideBar QToolButton:pressed { background: #4f378b; border-radius: 8px; }
 WideBar QToolButton:disabled { color: #79747e; background: #211f26; }
@@ -65,5 +73,5 @@ QHeaderView::section { background: #2b2930; border: none; padding: 7px 10px; }
 QCheckBox::indicator, QRadioButton::indicator { width: 16px; height: 16px; border: 2px solid #938f99; border-radius: 5px; }
 QRadioButton::indicator { border-radius: 10px; }
 QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: #d0bcff; border-color: #d0bcff; }
-)";
+)");
 }

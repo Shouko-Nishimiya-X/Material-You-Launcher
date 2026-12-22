@@ -32,21 +32,21 @@
  *      See the License for the specific language governing permissions and
  *      limitations under the License.
  */
-#include "FreesmLightTheme.h"
+#include "MmlLightTheme.h"
 
 #include <QObject>
 
-QString FreesmLightTheme::id()
+QString MmlLightTheme::id()
 {
-    return "freesm-light";
+    return "mml-light";
 }
 
-QString FreesmLightTheme::name()
+QString MmlLightTheme::name()
 {
-    return QObject::tr("Freesm Light");
+    return QObject::tr("Mml Light");
 }
 
-QPalette FreesmLightTheme::colorScheme()
+QPalette MmlLightTheme::colorScheme()
 {
     QPalette darkPalette;
     darkPalette.setColor(QPalette::Window, QColor(250, 244, 237));
@@ -66,22 +66,22 @@ QPalette FreesmLightTheme::colorScheme()
     return fadeInactive(darkPalette, fadeAmount(), fadeColor());
 }
 
-double FreesmLightTheme::fadeAmount()
+double MmlLightTheme::fadeAmount()
 {
     return 0.5;
 }
 
-QColor FreesmLightTheme::fadeColor()
+QColor MmlLightTheme::fadeColor()
 {
     return QColor(255, 255, 255);
 }
 
-bool FreesmLightTheme::hasStyleSheet()
+bool MmlLightTheme::hasStyleSheet()
 {
     return true;
 }
 
-QString FreesmLightTheme::appStyleSheet()
+QString MmlLightTheme::appStyleSheet()
 {
     return "QMainWindow, QDockWidget {background-color: #ffffff;}QWidget {border-color: rgba(255, 255, 255, 8);font-family: \"Segoe UI "
            "Variable Text Semibold\", serif;border-radius: 4px;}QObject, QObject::separator, QObject::handle, QObject::tab-bar, "
@@ -285,7 +285,7 @@ QString FreesmLightTheme::appStyleSheet()
            "15px;}QSizeGrip {height: 0px;width: 0px;}QToolTip {border: 1px solid #ffffff;color: #000000;padding: 2px;border-radius: "
            "3px;background: #ffffff;}QListView {padding: 5px;}";
 }
-QString FreesmLightTheme::tooltip()
+QString MmlLightTheme::tooltip()
 {
     return "";
 }

@@ -66,10 +66,10 @@ class BasicCatPack : public CatPack {
 };
 
 /// For cat packs that do not have holiday specializations
-class FreesmCatPack : public BasicCatPack {
+class MmlCatPack : public BasicCatPack {
    public:
-    FreesmCatPack(QString id, QString name) : BasicCatPack(std::move(id), std::move(name)) {}
-    explicit FreesmCatPack(QString id) : BasicCatPack(std::move(id)) {}
+    MmlCatPack(QString id, QString name) : BasicCatPack(std::move(id), std::move(name)) {}
+    explicit MmlCatPack(QString id) : BasicCatPack(std::move(id)) {}
 
     QString path() const override { return QString(":/backgrounds/%1").arg(m_id); }
 };

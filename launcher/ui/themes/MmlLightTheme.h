@@ -36,9 +36,9 @@
 
 #include "FusionTheme.h"
 
-class FreesmTheme : public FusionTheme {
+class MmlLightTheme : public FusionTheme {
    public:
-    virtual ~FreesmTheme() {}
+    virtual ~MmlLightTheme() {}
 
     QString id() override;
     QString name() override;
