@@ -20,6 +20,11 @@ OutFile "../MaterialMinecraftLauncher-Setup.exe"
 !define MUI_LANGDLL_REGISTRY_KEY "Software\@Launcher_CommonName@"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
 
+; The MUI language dialog is shown before the selected language is applied.
+; Use the OS-detected language for its prompt, while keeping the existing English text elsewhere.
+Var INSTALLER_LANG_DIALOG_TITLE
+Var INSTALLER_LANG_DIALOG_INFO
+
 ;--------------------------------
 
 ; Pages
@@ -601,7 +606,20 @@ SectionEnd
 ; Extra command line parameters
 
 Function .onInit
+StrCpy $INSTALLER_LANG_DIALOG_TITLE "Installer Language"
+StrCpy $INSTALLER_LANG_DIALOG_INFO "Please select a language."
+${If} $LANGUAGE == ${LANG_SPANISH}
+  StrCpy $INSTALLER_LANG_DIALOG_TITLE "Idioma del instalador"
+  StrCpy $INSTALLER_LANG_DIALOG_INFO "Selecciona el idioma que deseas usar durante la instalación."
+${ElseIf} $LANGUAGE == ${LANG_SPANISHINTERNATIONAL}
+  StrCpy $INSTALLER_LANG_DIALOG_TITLE "Idioma del instalador"
+  StrCpy $INSTALLER_LANG_DIALOG_INFO "Selecciona el idioma que deseas usar durante la instalación."
+${EndIf}
+!define MUI_LANGDLL_WINDOWTITLE "$INSTALLER_LANG_DIALOG_TITLE"
+!define MUI_LANGDLL_INFO "$INSTALLER_LANG_DIALOG_INFO"
 !insertmacro MUI_LANGDLL_DISPLAY
+!undef MUI_LANGDLL_WINDOWTITLE
+!undef MUI_LANGDLL_INFO
 ${GetParameters} $R0
 ${GetOptions} $R0 "/NoShortcuts" $R1
 ${IfNot} ${Errors}
