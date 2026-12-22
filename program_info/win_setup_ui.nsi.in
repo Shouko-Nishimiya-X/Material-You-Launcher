@@ -16,7 +16,7 @@ Section
   File /r "platforms"
   File /r "styles"
   File /r "imageformats"
-  File "/oname=$PLUGINSDIR\inner-setup.exe" "MaterialMinecraftLauncher-Setup.exe"
+  File "/oname=$PLUGINSDIR\\inner-setup.exe" "@CMAKE_SOURCE_DIR@/MaterialMinecraftLauncher-Setup.exe"
 
   ClearErrors
   ExecWait '"$PLUGINSDIR\@Launcher_APP_BINARY_NAME@_setup.exe" "$PLUGINSDIR\inner-setup.exe" "@Launcher_CommonName@" "@Launcher_DisplayName@" "@Launcher_APP_BINARY_NAME@"' $0
