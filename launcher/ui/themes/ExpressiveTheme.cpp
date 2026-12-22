@@ -60,8 +60,8 @@ QScrollBar:vertical { width: 10px; background: transparent; }
 QScrollBar:horizontal { height: 10px; background: transparent; }
 QScrollBar::handle { background: #49454f; border-radius: 5px; min-height: 30px; min-width: 30px; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
-WideBar { border: none; spacing: 4px; padding: 6px; }
-WideBar QToolButton { background: #2b2930; border-radius: 18px; padding: 8px 14px; min-height: 24px; min-width: 130px; text-align: left; }
+WideBar { border: none; spacing: 10px; padding: 8px; }
+WideBar QToolButton { background: #2b2930; border-radius: 18px; padding: 10px 14px; min-height: 30px; min-width: 130px; text-align: left; }
 WideBar QToolButton:hover { background: #4a4458; }
 WideBar QToolButton:pressed { background: #4f378b; border-radius: 8px; }
 WideBar QToolButton:disabled { color: #79747e; background: #211f26; }
