@@ -184,9 +184,9 @@ set(Launcher_LOGIN_CALLBACK_URL "https://github.com/Shouko-Nishimiya-X/Material-
 set(Launcher_LEGACY_FMLLIBS_BASE_URL "https://files.prismlauncher.org/fmllibs/" CACHE STRING "URL for legacy (<=1.5.2) FML Libraries.")
 
 ######## Set version numbers ########
-set(Launcher_VERSION_MAJOR 4)
-set(Launcher_VERSION_MINOR 14)
-set(Launcher_VERSION_PATCH 2)
+set(Launcher_VERSION_MAJOR 12)
+set(Launcher_VERSION_MINOR 5)
+set(Launcher_VERSION_PATCH 6)
 set(Launcher_VERSION_CODENAME "")
 
 set(Launcher_VERSION_NAME "${Launcher_VERSION_MAJOR}.${Launcher_VERSION_MINOR}.${Launcher_VERSION_PATCH}")
