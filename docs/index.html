@@ -45,11 +45,12 @@ h2{font-size:clamp(26px,4vw,36px);line-height:1.2;margin-bottom:16px}
 .grid b{display:block;font-size:18px;margin-bottom:4px}.grid span{color:var(--muted);font-size:14px}
 footer{color:var(--muted);font-size:14px;text-align:center;margin-top:56px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#lang{font:inherit;color:var(--text);background:var(--box);border:0;border-radius:999px;padding:10px 16px;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i style="--s:260px;--x:-5%;--y:8%;--c:#2b438f;--t:11s"></i><i style="--s:190px;--x:78%;--y:4%;--c:#8a5f7c;--t:14s"></i><i style="--s:120px;--x:62%;--y:38%;--c:#b3c5ff;--t:9s"></i><i style="--s:320px;--x:70%;--y:68%;--c:#2b438f;--t:16s"></i><i style="--s:150px;--x:8%;--y:58%;--c:#8a5f7c;--t:12s"></i><i style="--s:90px;--x:30%;--y:22%;--c:#b3c5ff;--t:8s"></i><i style="--s:210px;--x:32%;--y:82%;--c:#4a4458;--t:13s"></i></div>
-<nav><a class="brand" href="#">Material Minecraft Launcher</a><a href="#que-es">Qué es</a><a href="#funciones">Funciones</a><a href="#comunidad">Comunidad</a><a class="btn" href="#descargas">Descargar</a></nav>
+<nav><a class="brand" href="#">Material Minecraft Launcher</a><a href="#que-es">Qué es</a><a href="#funciones">Funciones</a><a href="#comunidad">Comunidad</a><button id="lang" type="button"></button><a class="btn" href="#descargas">Descargar</a></nav>
 <main>
 <header>
 <img class="logo" src="assets/icon.svg" alt="">
@@ -124,6 +125,56 @@ fetch('https://api.github.com/repos/Shouko-Nishimiya-X/Material-You-Launcher/rel
     document.getElementById('version').textContent =
       status === 404 ? 'Todavía no hay una versión publicada.' : 'No se pudo consultar la versión; usa el botón para ir a GitHub.';
   });
+</script>
+<script>
+(() => {
+  const en = {
+    'Qué es': 'About', 'Funciones': 'Features', 'Comunidad': 'Community', 'Descargar': 'Download',
+    'Tu Minecraft,': 'Your Minecraft,', 'a tu color.': 'in your color.',
+    'Un launcher no oficial con diseño Material 3 Expressive para tus instancias, mods y cuentas.': 'An unofficial launcher with a Material 3 Expressive design for your instances, mods and accounts.',
+    'Ver el código': 'View the code', 'El juego de siempre, con otra cara.': 'The same game, a new look.',
+    'Material Minecraft Launcher organiza tus versiones de Minecraft en instancias separadas, con una interfaz de formas en movimiento.': 'Material Minecraft Launcher keeps your Minecraft versions in separate instances, with an interface of moving shapes.',
+    'Tu cuenta': 'Your account', 'Microsoft, Ely.by, sin conexión o un servidor de autenticación propio.': 'Microsoft, Ely.by, offline or a custom authentication server.',
+    'Tus instancias': 'Your instances', 'Cada una con su versión y sus mods: Fabric, Forge o Vanilla.': 'Each with its own version and mods: Fabric, Forge or Vanilla.',
+    'Código abierto': 'Open source', 'Publicado bajo GPL-3.0, con todos los cambios a la vista.': 'Released under GPL-3.0, with every change in the open.',
+    'Hecho para verse bien.': 'Made to look good.', 'Colores Monet': 'Monet colors', 'Toma los colores de tu fondo de pantalla de Windows.': 'Takes its colors from your Windows wallpaper.',
+    'Formas y animaciones': 'Shapes and animations', 'Figuras que cambian, barras onduladas y botones que se elevan.': 'Morphing shapes, wavy bars and buttons that lift.',
+    'Tu fondo': 'Your background', 'Elige una foto para la pantalla de inicio desde Ajustes.': 'Pick a photo for the home screen in Settings.',
+    'Descargas': 'Downloads', 'Ver versiones': 'View releases', 'Lista de descargas en GitHub': 'Download list on GitHub',
+    'Hecho por la comunidad, para la comunidad.': 'Made by the community, for the community.', 'Código abierto: tu Minecraft luce mejor.': 'Open source: your Minecraft looks better.',
+    'Reportar un error': 'Report a bug', 'Cuenta qué falló y añade una captura.': 'Say what went wrong and add a screenshot.',
+    'Contribuir': 'Contribute', 'Los pull requests son bienvenidos.': 'Pull requests are welcome.', 'Código fuente': 'Source code', 'Repositorio en GitHub.': 'Repository on GitHub.',
+    'Basado en Freesm Launcher, un fork de Prism Launcher.': 'Based on Freesm Launcher, a fork of Prism Launcher.',
+    'No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado con ellos.': 'Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.',
+    'Elegir descarga': 'Choose a download', 'Todavía no hay una versión publicada.': 'No release has been published yet.',
+    'No se pudo consultar la versión; usa el botón para ir a GitHub.': 'Could not check the version; use the button to go to GitHub.'
+  };
+  // texts built by the download script
+  const patterns = [[/^Descargar para /, 'Download for '], [/^Versión /, 'Version '], [/^Instalador para /, 'Installer for '], [/^Instalador /, 'Installer '], [/^No necesita instalación/, 'No installation needed'], [/^Imagen /, 'Image ']];
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch {}
+  const lang = saved || (navigator.language.startsWith('es') ? 'es' : 'en');
+  const button = document.getElementById('lang');
+  button.textContent = lang === 'es' ? 'English' : 'Español';
+  button.onclick = () => {
+    try { localStorage.setItem('lang', lang === 'es' ? 'en' : 'es'); } catch {}
+    location.reload();
+  };
+  if (lang === 'es') return;
+  document.documentElement.lang = 'en';
+  document.querySelector('.shot').alt = 'Launcher home screen with two instances and the Play button';
+  const translate = () => {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode());) {
+      const text = node.nodeValue.trim();
+      let out = en[text];
+      if (!out) for (const [from, to] of patterns) if (from.test(text)) { out = text.replace(from, to); break; }
+      if (out && out !== text) node.nodeValue = node.nodeValue.replace(text, out);
+    }
+  };
+  translate();
+  new MutationObserver(translate).observe(document.body, { childList: true, subtree: true });
+})();
 </script>
 </body>
 </html>
