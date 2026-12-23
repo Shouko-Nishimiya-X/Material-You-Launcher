@@ -269,6 +269,11 @@ void MainWindow::setupHomeView()
     });
     connect(home, &HomeView::navRequested, this, [this](int item, QPoint pos) {
         QAction* actions[] = { ui->actionViewCentralModsFolder, ui->actionManageAccounts, ui->actionMoreNews, ui->actionSettings };
+        // the news action is disabled while the feed is empty, so open the releases page then
+        if (item == 3 && (!m_newsChecker || m_newsChecker->getNewsEntries().isEmpty())) {
+            DesktopServices::openUrl(QUrl(BuildConfig.NEWS_OPEN_URL));
+            return;
+        }
         if (item <= 4) {
             actions[item - 1]->trigger();
             return;

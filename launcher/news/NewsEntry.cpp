@@ -50,7 +50,10 @@ bool NewsEntry::fromXmlElement(const QDomElement& element, NewsEntry* entry, [[m
 {
     QString title = childValue(element, "title", tr("Untitled"));
     QString content = childValue(element, "content", tr("No content."));
-    QString link = childValue(element, "id");
+    // Atom keeps the web address in <link href>; <id> is often not a URL
+    QString link = element.firstChildElement("link").attribute("href");
+    if (link.isEmpty())
+        link = childValue(element, "id");
 
     entry->title = title;
     entry->content = content;
