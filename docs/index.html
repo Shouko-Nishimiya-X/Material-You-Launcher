@@ -7,72 +7,67 @@
 <meta name="description" content="Launcher de Minecraft no oficial con interfaz Material 3 Expressive. Descárgalo gratis.">
 <link rel="icon" href="assets/icon.svg">
 <style>
-:root{--bg:#121318;--card:#1d1f27;--card2:#282a33;--primary:#b3c5ff;--on:#10296b;--box:#2b438f;--text:#e3e2e9;--muted:#c5c6d0}
+:root{--bg:#121318;--card:#1d1f27;--primary:#b3c5ff;--on:#10296b;--box:#2b438f;--text:#e3e2e9;--muted:#c5c6d0}
 *{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
-main{max-width:940px;margin:auto;padding:24px 16px 48px}
 a{color:var(--primary)}
-.hero{position:relative;overflow:hidden;background:var(--card);border-radius:36px;padding:56px 24px;text-align:center}
-.hero>*{position:relative}
-.shape{position:absolute!important;background:var(--box);opacity:.45;animation:morph 9s ease-in-out infinite alternate,spin 30s linear infinite}
-.s1{width:220px;height:220px;top:-70px;left:-60px}.s2{width:170px;height:170px;right:-40px;bottom:-50px;background:#8a5f7c}.s3{width:70px;height:70px;right:14%;top:40px}
-@keyframes morph{0%{border-radius:42% 58% 55% 45%/48% 42% 58% 52%}50%{border-radius:30%}100%{border-radius:60% 40% 38% 62%/55% 60% 40% 45%}}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;width:var(--s);height:var(--s);left:var(--x);top:var(--y);background:var(--c);opacity:.3;animation:morph var(--t) ease-in-out calc(var(--t)*-.37) infinite,drift calc(var(--t)*2.3) ease-in-out infinite alternate,spin calc(var(--t)*4) linear infinite}
+@keyframes morph{0.00%,5.83%{clip-path:polygon(100.0% 50.0%,98.5% 54.2%,94.8% 57.9%,90.8% 60.9%,88.4% 64.0%,88.3% 67.9%,89.4% 72.7%,89.9% 77.9%,88.3% 82.1%,84.4% 84.4%,79.2% 84.8%,74.2% 84.6%,70.5% 85.4%,67.9% 88.3%,65.5% 92.7%,62.6% 97.0%,58.7% 99.2%,54.2% 98.5%,50.0% 95.5%,46.3% 92.1%,42.9% 90.3%,39.1% 90.8%,34.5% 92.7%,29.4% 94.1%,25.0% 93.3%,22.1% 89.9%,20.8% 84.8%,20.1% 79.9%,18.7% 76.3%,15.4% 74.2%,10.6% 72.7%,5.9% 70.6%,3.0% 67.1%,3.0% 62.6%,5.2% 57.9%,7.9% 53.7%,9.1% 50.0%,7.9% 46.3%,5.2% 42.1%,3.0% 37.4%,3.0% 32.9%,5.9% 29.4%,10.6% 27.3%,15.4% 25.8%,18.7% 23.7%,20.1% 20.1%,20.8% 15.2%,22.1% 10.1%,25.0% 6.7%,29.4% 5.9%,34.5% 7.3%,39.1% 9.2%,42.9% 9.7%,46.3% 7.9%,50.0% 4.5%,54.2% 1.5%,58.7% 0.8%,62.6% 3.0%,65.5% 7.3%,67.9% 11.7%,70.5% 14.6%,74.2% 15.4%,79.2% 15.2%,84.4% 15.6%,88.3% 17.9%,89.9% 22.1%,89.4% 27.3%,88.3% 32.1%,88.4% 36.0%,90.8% 39.1%,94.8% 42.1%,98.5% 45.8%)}16.67%,22.50%{clip-path:polygon(100.0% 50.0%,99.4% 54.3%,97.5% 58.4%,94.6% 62.0%,91.1% 64.9%,87.2% 67.3%,83.4% 69.3%,79.9% 71.0%,77.0% 72.6%,74.6% 74.6%,72.6% 77.0%,71.0% 79.9%,69.3% 83.4%,67.3% 87.2%,64.9% 91.1%,62.0% 94.6%,58.4% 97.5%,54.3% 99.4%,50.0% 100.0%,45.7% 99.4%,41.6% 97.5%,38.0% 94.6%,35.1% 91.1%,32.7% 87.2%,30.7% 83.4%,29.0% 79.9%,27.4% 77.0%,25.4% 74.6%,23.0% 72.6%,20.1% 71.0%,16.6% 69.3%,12.8% 67.3%,8.9% 64.9%,5.4% 62.0%,2.5% 58.4%,0.6% 54.3%,0.0% 50.0%,0.6% 45.7%,2.5% 41.6%,5.4% 38.0%,8.9% 35.1%,12.8% 32.7%,16.6% 30.7%,20.1% 29.0%,23.0% 27.4%,25.4% 25.4%,27.4% 23.0%,29.0% 20.1%,30.7% 16.6%,32.7% 12.8%,35.1% 8.9%,38.0% 5.4%,41.6% 2.5%,45.7% 0.6%,50.0% 0.0%,54.3% 0.6%,58.4% 2.5%,62.0% 5.4%,64.9% 8.9%,67.3% 12.8%,69.3% 16.6%,71.0% 20.1%,72.6% 23.0%,74.6% 25.4%,77.0% 27.4%,79.9% 29.0%,83.4% 30.7%,87.2% 32.7%,91.1% 35.1%,94.6% 38.0%,97.5% 41.6%,99.4% 45.7%)}33.33%,39.17%{clip-path:polygon(100.0% 50.0%,98.9% 54.3%,95.8% 58.1%,91.6% 61.2%,87.3% 63.6%,83.7% 65.7%,81.4% 68.1%,80.4% 71.3%,80.4% 75.5%,80.5% 80.5%,79.9% 85.7%,78.1% 90.2%,75.0% 93.3%,70.7% 94.5%,65.9% 93.7%,61.2% 91.6%,56.9% 89.1%,53.2% 87.0%,50.0% 86.2%,46.8% 87.0%,43.1% 89.1%,38.8% 91.6%,34.1% 93.7%,29.3% 94.5%,25.0% 93.3%,21.9% 90.2%,20.1% 85.7%,19.5% 80.5%,19.6% 75.5%,19.6% 71.3%,18.6% 68.1%,16.3% 65.7%,12.7% 63.6%,8.4% 61.2%,4.2% 58.1%,1.1% 54.3%,0.0% 50.0%,1.1% 45.7%,4.2% 41.9%,8.4% 38.8%,12.7% 36.4%,16.3% 34.3%,18.6% 31.9%,19.6% 28.7%,19.6% 24.5%,19.5% 19.5%,20.1% 14.3%,21.9% 9.8%,25.0% 6.7%,29.3% 5.5%,34.1% 6.3%,38.8% 8.4%,43.1% 10.9%,46.8% 13.0%,50.0% 13.8%,53.2% 13.0%,56.9% 10.9%,61.2% 8.4%,65.9% 6.3%,70.7% 5.5%,75.0% 6.7%,78.1% 9.8%,79.9% 14.3%,80.5% 19.5%,80.4% 24.5%,80.4% 28.7%,81.4% 31.9%,83.7% 34.3%,87.3% 36.4%,91.6% 38.8%,95.8% 41.9%,98.9% 45.7%)}50.00%,55.83%{clip-path:polygon(100.0% 50.0%,99.8% 54.4%,99.2% 58.7%,98.3% 62.9%,97.0% 67.1%,95.3% 71.1%,93.3% 75.0%,91.0% 78.7%,88.3% 82.1%,85.4% 85.4%,82.1% 88.3%,78.7% 91.0%,75.0% 93.3%,71.1% 95.3%,67.1% 97.0%,62.9% 98.3%,58.7% 99.2%,54.4% 99.8%,50.0% 100.0%,45.6% 99.8%,41.3% 99.2%,37.1% 98.3%,32.9% 97.0%,28.9% 95.3%,25.0% 93.3%,21.3% 91.0%,17.9% 88.3%,14.6% 85.4%,11.7% 82.1%,9.0% 78.7%,6.7% 75.0%,4.7% 71.1%,3.0% 67.1%,1.7% 62.9%,0.8% 58.7%,0.2% 54.4%,0.0% 50.0%,0.2% 45.6%,0.8% 41.3%,1.7% 37.1%,3.0% 32.9%,4.7% 28.9%,6.7% 25.0%,9.0% 21.3%,11.7% 17.9%,14.6% 14.6%,17.9% 11.7%,21.3% 9.0%,25.0% 6.7%,28.9% 4.7%,32.9% 3.0%,37.1% 1.7%,41.3% 0.8%,45.6% 0.2%,50.0% 0.0%,54.4% 0.2%,58.7% 0.8%,62.9% 1.7%,67.1% 3.0%,71.1% 4.7%,75.0% 6.7%,78.7% 9.0%,82.1% 11.7%,85.4% 14.6%,88.3% 17.9%,91.0% 21.3%,93.3% 25.0%,95.3% 28.9%,97.0% 32.9%,98.3% 37.1%,99.2% 41.3%,99.8% 45.6%)}66.67%,72.50%{clip-path:polygon(100.0% 50.0%,98.0% 54.2%,93.8% 57.7%,91.1% 61.0%,91.8% 65.2%,93.6% 70.3%,93.3% 75.0%,89.4% 77.6%,84.0% 78.6%,80.1% 80.1%,78.6% 84.0%,77.6% 89.4%,75.0% 93.3%,70.3% 93.6%,65.2% 91.8%,61.0% 91.1%,57.7% 93.8%,54.2% 98.0%,50.0% 100.0%,45.8% 98.0%,42.3% 93.8%,39.0% 91.1%,34.8% 91.8%,29.7% 93.6%,25.0% 93.3%,22.4% 89.4%,21.4% 84.0%,19.9% 80.1%,16.0% 78.6%,10.6% 77.6%,6.7% 75.0%,6.4% 70.3%,8.2% 65.2%,8.9% 61.0%,6.2% 57.7%,2.0% 54.2%,0.0% 50.0%,2.0% 45.8%,6.2% 42.3%,8.9% 39.0%,8.2% 34.8%,6.4% 29.7%,6.7% 25.0%,10.6% 22.4%,16.0% 21.4%,19.9% 19.9%,21.4% 16.0%,22.4% 10.6%,25.0% 6.7%,29.7% 6.4%,34.8% 8.2%,39.0% 8.9%,42.3% 6.2%,45.8% 2.0%,50.0% 0.0%,54.2% 2.0%,57.7% 6.2%,61.0% 8.9%,65.2% 8.2%,70.3% 6.4%,75.0% 6.7%,77.6% 10.6%,78.6% 16.0%,80.1% 19.9%,84.0% 21.4%,89.4% 22.4%,93.3% 25.0%,93.6% 29.7%,91.8% 34.8%,91.1% 39.0%,93.8% 42.3%,98.0% 45.8%)}83.33%,89.17%{clip-path:polygon(100.0% 50.0%,99.5% 54.3%,98.1% 58.5%,95.9% 62.3%,93.1% 65.7%,89.7% 68.5%,86.1% 70.8%,82.4% 72.7%,78.7% 74.1%,75.3% 75.3%,72.1% 76.4%,69.3% 77.5%,66.7% 78.9%,64.2% 80.5%,61.8% 82.4%,59.3% 84.6%,56.5% 86.9%,53.4% 89.4%,50.0% 91.7%,46.2% 93.7%,42.0% 95.1%,37.7% 95.9%,33.3% 95.9%,29.0% 95.1%,25.0% 93.3%,21.5% 90.7%,18.6% 87.4%,16.4% 83.6%,14.9% 79.5%,14.1% 75.1%,13.9% 70.8%,14.2% 66.7%,14.8% 62.8%,15.4% 59.3%,16.1% 56.0%,16.5% 52.9%,16.7% 50.0%,16.5% 47.1%,16.1% 44.0%,15.4% 40.7%,14.8% 37.2%,14.2% 33.3%,13.9% 29.2%,14.1% 24.9%,14.9% 20.5%,16.4% 16.4%,18.6% 12.6%,21.5% 9.3%,25.0% 6.7%,29.0% 4.9%,33.3% 4.1%,37.7% 4.1%,42.0% 4.9%,46.2% 6.3%,50.0% 8.3%,53.4% 10.6%,56.5% 13.1%,59.3% 15.4%,61.8% 17.6%,64.2% 19.5%,66.7% 21.1%,69.3% 22.5%,72.1% 23.6%,75.3% 24.7%,78.7% 25.9%,82.4% 27.3%,86.1% 29.2%,89.7% 31.5%,93.1% 34.3%,95.9% 37.7%,98.1% 41.5%,99.5% 45.7%)}100%{clip-path:polygon(100.0% 50.0%,98.5% 54.2%,94.8% 57.9%,90.8% 60.9%,88.4% 64.0%,88.3% 67.9%,89.4% 72.7%,89.9% 77.9%,88.3% 82.1%,84.4% 84.4%,79.2% 84.8%,74.2% 84.6%,70.5% 85.4%,67.9% 88.3%,65.5% 92.7%,62.6% 97.0%,58.7% 99.2%,54.2% 98.5%,50.0% 95.5%,46.3% 92.1%,42.9% 90.3%,39.1% 90.8%,34.5% 92.7%,29.4% 94.1%,25.0% 93.3%,22.1% 89.9%,20.8% 84.8%,20.1% 79.9%,18.7% 76.3%,15.4% 74.2%,10.6% 72.7%,5.9% 70.6%,3.0% 67.1%,3.0% 62.6%,5.2% 57.9%,7.9% 53.7%,9.1% 50.0%,7.9% 46.3%,5.2% 42.1%,3.0% 37.4%,3.0% 32.9%,5.9% 29.4%,10.6% 27.3%,15.4% 25.8%,18.7% 23.7%,20.1% 20.1%,20.8% 15.2%,22.1% 10.1%,25.0% 6.7%,29.4% 5.9%,34.5% 7.3%,39.1% 9.2%,42.9% 9.7%,46.3% 7.9%,50.0% 4.5%,54.2% 1.5%,58.7% 0.8%,62.6% 3.0%,65.5% 7.3%,67.9% 11.7%,70.5% 14.6%,74.2% 15.4%,79.2% 15.2%,84.4% 15.6%,88.3% 17.9%,89.9% 22.1%,89.4% 27.3%,88.3% 32.1%,88.4% 36.0%,90.8% 39.1%,94.8% 42.1%,98.5% 45.8%)}}
+@keyframes drift{to{translate:9vw -12vh}}
 @keyframes spin{to{rotate:360deg}}
-.logo{width:112px;height:112px}
-h1{font-size:clamp(30px,6vw,52px);line-height:1.15;margin:16px 0 8px}
-.lead{color:var(--muted);max-width:520px;margin:auto}
-.btn{display:inline-block;background:var(--primary);color:var(--on);font-weight:700;text-decoration:none;border-radius:999px;padding:18px 36px;font-size:19px;margin-top:28px;transition:border-radius .25s,transform .25s}
-.btn:hover,.btn:focus-visible{border-radius:18px;transform:scale(1.04)}
+nav{position:sticky;top:10px;z-index:2;max-width:940px;margin:10px auto;padding:8px 8px 8px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:rgba(29,31,39,.9);border-radius:999px}
+nav a{text-decoration:none;color:var(--text)}
+nav .brand{font-weight:700;margin-right:auto}
+@media(max-width:620px){nav a:not(.brand):not(.btn){display:none}}
+main{max-width:940px;margin:auto;padding:0 16px 40px}
+section,header{padding:56px 0 8px}
+header{text-align:center}
+.logo{width:104px;height:104px}
+h1{font-size:clamp(32px,7vw,62px);line-height:1.08;margin:18px 0 14px}
+h1 em{font-style:normal;color:var(--primary)}
+h2{font-size:clamp(26px,4vw,36px);line-height:1.2;margin-bottom:16px}
+.lead{color:var(--muted);max-width:560px;margin:auto}
+.btn{display:inline-block;background:var(--primary);color:var(--on)!important;font-weight:700;text-decoration:none;border-radius:999px;padding:12px 26px;transition:border-radius .25s,transform .25s}
+.btn.alt{background:var(--box);color:var(--text)!important}
+.btn:hover,.btn:focus-visible{border-radius:14px;transform:translateY(-3px)}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
 #version{color:var(--muted);font-size:14px;margin-top:12px;min-height:22px}
-.wave{display:block;width:100%;height:14px;margin:36px 0;color:var(--primary)}
+.shot{display:block;width:100%;max-width:821px;height:auto;margin:36px auto 0;border-radius:24px;box-shadow:0 30px 80px #0009}
+.wave{display:block;width:100%;height:14px;margin-top:40px;color:var(--primary)}
 .wave path{animation:flow 1.2s linear infinite}
 @keyframes flow{to{transform:translateX(-32px)}}
-h2{font-size:26px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px;list-style:none}
-.grid li,.grid>a{background:var(--card);border-radius:24px;padding:20px}
-.grid>a{color:var(--text);text-decoration:none;transition:border-radius .25s,background .25s}
-.grid>a:hover,.grid>a:focus-visible{background:var(--box);border-radius:44px}
-.grid b{display:block;font-size:18px}.grid span{color:var(--muted);font-size:14px}
-footer{color:var(--muted);font-size:14px;text-align:center;margin-top:40px}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;list-style:none;margin-top:20px}
+.grid li,.grid>a{background:var(--card);border-radius:28px;padding:22px;transition:transform .25s,box-shadow .25s,border-radius .25s}
+.grid>a{color:var(--text);text-decoration:none}
+.grid li:hover,.grid>a:hover,.grid>a:focus-visible{transform:translateY(-5px);box-shadow:0 14px 30px #0008;border-radius:44px}
+.grid b{display:block;font-size:18px;margin-bottom:4px}.grid span{color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:14px;text-align:center;margin-top:56px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i style="--s:260px;--x:-5%;--y:8%;--c:#2b438f;--t:11s"></i><i style="--s:190px;--x:78%;--y:4%;--c:#8a5f7c;--t:14s"></i><i style="--s:120px;--x:62%;--y:38%;--c:#b3c5ff;--t:9s"></i><i style="--s:320px;--x:70%;--y:68%;--c:#2b438f;--t:16s"></i><i style="--s:150px;--x:8%;--y:58%;--c:#8a5f7c;--t:12s"></i><i style="--s:90px;--x:30%;--y:22%;--c:#b3c5ff;--t:8s"></i><i style="--s:210px;--x:32%;--y:82%;--c:#4a4458;--t:13s"></i></div>
+<nav><a class="brand" href="#">Material Minecraft Launcher</a><a href="#que-es">Qué es</a><a href="#funciones">Funciones</a><a href="#comunidad">Comunidad</a><a class="btn" href="#descargas">Descargar</a></nav>
 <main>
-  <header class="hero">
-    <div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div>
-    <img class="logo" src="assets/icon.svg" alt="">
-    <h1>Material Minecraft Launcher</h1>
-    <p class="lead">Tus instancias, mods y cuentas en un launcher no oficial con diseño Material 3 Expressive.</p>
-    <a class="btn" id="main" href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases">Descargar</a>
-    <p id="version" aria-live="polite"></p>
-  </header>
-
-  <svg class="wave" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
-
-  <section>
-    <h2>Todas las descargas</h2>
-    <div class="grid" id="downloads">
-      <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases"><b>Ver versiones</b><span>Lista de descargas en GitHub</span></a>
-    </div>
-  </section>
-
-  <svg class="wave" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
-
-  <section>
-    <h2>Qué incluye</h2>
-    <ul class="grid">
-      <li><b>Instancias separadas</b><span>Cada una con su versión y sus mods: Fabric, Forge o Vanilla.</span></li>
-      <li><b>Varias cuentas</b><span>Microsoft, Ely.by, sin conexión o servidor propio.</span></li>
-      <li><b>Colores Monet</b><span>Toma los colores de tu fondo de pantalla de Windows.</span></li>
-      <li><b>Arranque visible</b><span>Sabes si está cargando Java, los mods o abriendo el juego.</span></li>
-    </ul>
-  </section>
-
-  <footer>
-    <p><a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher">Código fuente</a> · GPL-3.0</p>
-    <p>Basado en Freesm Launcher, un fork de Prism Launcher. No está afiliado a Mojang ni a Microsoft.</p>
-  </footer>
+<header>
+<img class="logo" src="assets/icon.svg" alt="">
+<h1>Tu Minecraft, <em>a tu color.</em></h1>
+<p class="lead">Un launcher no oficial con diseño Material 3 Expressive para tus instancias, mods y cuentas.</p>
+<div class="actions"><a class="btn" id="main" href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases">Descargar</a><a class="btn alt" href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher">Ver el código</a></div>
+<p id="version" aria-live="polite"></p>
+<img class="shot" src="assets/captura.png" width="821" height="591" alt="Pantalla de inicio del launcher con dos instancias y el botón Jugar">
+</header>
+<svg class="wave" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+<section id="que-es"><h2>El juego de siempre, con otra cara.</h2><p>Material Minecraft Launcher organiza tus versiones de Minecraft en instancias separadas, con una interfaz de formas en movimiento.</p>
+<ul class="grid"><li><b>Tu cuenta</b><span>Microsoft, Ely.by, sin conexión o un servidor de autenticación propio.</span></li><li><b>Tus instancias</b><span>Cada una con su versión y sus mods: Fabric, Forge o Vanilla.</span></li><li><b>Código abierto</b><span>Publicado bajo GPL-3.0, con todos los cambios a la vista.</span></li></ul></section>
+<section id="funciones"><h2>Hecho para verse bien.</h2>
+<ul class="grid"><li><b>Colores Monet</b><span>Toma los colores de tu fondo de pantalla de Windows.</span></li><li><b>Formas y animaciones</b><span>Figuras que cambian, barras onduladas y botones que se elevan.</span></li><li><b>Tu fondo</b><span>Elige una foto para la pantalla de inicio desde Ajustes.</span></li></ul></section>
+<section id="descargas"><h2>Descargas</h2><div class="grid" id="downloads"><a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases"><b>Ver versiones</b><span>Lista de descargas en GitHub</span></a></div></section>
+<section id="comunidad"><h2>Hecho en abierto.</h2>
+<div class="grid"><a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/issues"><b>Reportar un error</b><span>Cuenta qué falló y añade una captura.</span></a><a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/pulls"><b>Contribuir</b><span>Los pull requests son bienvenidos.</span></a><a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher"><b>Código fuente</b><span>Repositorio en GitHub.</span></a></div></section>
+<footer><p>Basado en Freesm Launcher, un fork de Prism Launcher.</p><p>No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft ni asociado con ellos.</p></footer>
 </main>
 <script>
 for (const path of document.querySelectorAll('.wave path')) {
