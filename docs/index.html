@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Material Minecraft Launcher</title>
+<meta name="description" content="Launcher de Minecraft no oficial con interfaz Material 3 Expressive. Descárgalo gratis.">
+<link rel="icon" href="assets/icon.svg">
+<style>
+:root{--bg:#121318;--card:#1d1f27;--card2:#282a33;--primary:#b3c5ff;--on:#10296b;--box:#2b438f;--text:#e3e2e9;--muted:#c5c6d0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+main{max-width:940px;margin:auto;padding:24px 16px 48px}
+a{color:var(--primary)}
+.hero{position:relative;overflow:hidden;background:var(--card);border-radius:36px;padding:56px 24px;text-align:center}
+.hero>*{position:relative}
+.shape{position:absolute!important;background:var(--box);opacity:.45;animation:morph 9s ease-in-out infinite alternate,spin 30s linear infinite}
+.s1{width:220px;height:220px;top:-70px;left:-60px}.s2{width:170px;height:170px;right:-40px;bottom:-50px;background:#8a5f7c}.s3{width:70px;height:70px;right:14%;top:40px}
+@keyframes morph{0%{border-radius:42% 58% 55% 45%/48% 42% 58% 52%}50%{border-radius:30%}100%{border-radius:60% 40% 38% 62%/55% 60% 40% 45%}}
+@keyframes spin{to{rotate:360deg}}
+.logo{width:112px;height:112px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.15;margin:16px 0 8px}
+.lead{color:var(--muted);max-width:520px;margin:auto}
+.btn{display:inline-block;background:var(--primary);color:var(--on);font-weight:700;text-decoration:none;border-radius:999px;padding:18px 36px;font-size:19px;margin-top:28px;transition:border-radius .25s,transform .25s}
+.btn:hover,.btn:focus-visible{border-radius:18px;transform:scale(1.04)}
+#version{color:var(--muted);font-size:14px;margin-top:12px;min-height:22px}
+.wave{display:block;width:100%;height:14px;margin:36px 0;color:var(--primary)}
+.wave path{animation:flow 1.2s linear infinite}
+@keyframes flow{to{transform:translateX(-32px)}}
+h2{font-size:26px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px;list-style:none}
+.grid li,.grid>a{background:var(--card);border-radius:24px;padding:20px}
+.grid>a{color:var(--text);text-decoration:none;transition:border-radius .25s,background .25s}
+.grid>a:hover,.grid>a:focus-visible{background:var(--box);border-radius:44px}
+.grid b{display:block;font-size:18px}.grid span{color:var(--muted);font-size:14px}
+footer{color:var(--muted);font-size:14px;text-align:center;margin-top:40px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="shape s1"></div><div class="shape s2"></div><div class="shape s3"></div>
+    <img class="logo" src="assets/icon.svg" alt="">
+    <h1>Material Minecraft Launcher</h1>
+    <p class="lead">Tus instancias, mods y cuentas en un launcher no oficial con diseño Material 3 Expressive.</p>
+    <a class="btn" id="main" href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases">Descargar</a>
+    <p id="version" aria-live="polite"></p>
+  </header>
+
+  <svg class="wave" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+
+  <section>
+    <h2>Todas las descargas</h2>
+    <div class="grid" id="downloads">
+      <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases"><b>Ver versiones</b><span>Lista de descargas en GitHub</span></a>
+    </div>
+  </section>
+
+  <svg class="wave" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+
+  <section>
+    <h2>Qué incluye</h2>
+    <ul class="grid">
+      <li><b>Instancias separadas</b><span>Cada una con su versión y sus mods: Fabric, Forge o Vanilla.</span></li>
+      <li><b>Varias cuentas</b><span>Microsoft, Ely.by, sin conexión o servidor propio.</span></li>
+      <li><b>Colores Monet</b><span>Toma los colores de tu fondo de pantalla de Windows.</span></li>
+      <li><b>Arranque visible</b><span>Sabes si está cargando Java, los mods o abriendo el juego.</span></li>
+    </ul>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher">Código fuente</a> · GPL-3.0</p>
+    <p>Basado en Freesm Launcher, un fork de Prism Launcher. No está afiliado a Mojang ni a Microsoft.</p>
+  </footer>
+</main>
+<script>
+for (const path of document.querySelectorAll('.wave path')) {
+  let d = 'M0 7';
+  for (let x = 0; x < 1100; x += 32) d += ' q8 -7 16 0 t16 0';
+  path.setAttribute('d', d);
+}
+
+// first match wins, so the more specific names go first
+const kinds = [
+  [/arm64.*setup.*\.exe$/i, 'Windows ARM', 'Instalador para ARM64'],
+  [/setup.*\.exe$/i, 'Windows', 'Instalador (.exe)'],
+  [/arm64.*portable.*\.zip$/i, 'Windows ARM portable', 'No necesita instalación'],
+  [/windows.*portable.*\.zip$/i, 'Windows portable', 'No necesita instalación'],
+  [/aarch64\.appimage$/i, 'Linux ARM', 'AppImage aarch64'],
+  [/\.appimage$/i, 'Linux', 'AppImage x86_64'],
+  [/\.dmg$/i, 'macOS', 'Imagen .dmg'],
+];
+
+fetch('https://api.github.com/repos/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest')
+  .then(r => { if (!r.ok) throw r.status; return r.json(); })
+  .then(release => {
+    const found = new Map();
+    for (const asset of release.assets) {
+      const kind = kinds.find(k => k[0].test(asset.name));
+      if (kind && !found.has(kind[1])) found.set(kind[1], { asset, note: kind[2] });
+    }
+    if (!found.size) throw 404;
+    const grid = document.getElementById('downloads');
+    grid.textContent = '';
+    for (const [title, { asset, note }] of found) {
+      const a = document.createElement('a');
+      a.href = asset.browser_download_url;
+      const b = document.createElement('b');
+      b.textContent = title;
+      const span = document.createElement('span');
+      span.textContent = `${note} · ${(asset.size / 1048576).toFixed(1)} MB`;
+      a.append(b, span);
+      grid.append(a);
+    }
+    const ua = navigator.userAgent;
+    const os = /Android|iPhone|iPad/.test(ua) ? null : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : null;
+    const button = document.getElementById('main');
+    if (found.has(os)) {
+      button.href = found.get(os).asset.browser_download_url;
+      button.textContent = `Descargar para ${os}`;
+    } else {
+      button.href = '#downloads';
+      button.textContent = 'Elegir descarga';
+    }
+    document.getElementById('version').textContent = `Versión ${release.tag_name}`;
+  })
+  .catch(status => {
+    document.getElementById('version').textContent =
+      status === 404 ? 'Todavía no hay una versión publicada.' : 'No se pudo consultar la versión; usa el botón para ir a GitHub.';
+  });
+</script>
+</body>
+</html>
