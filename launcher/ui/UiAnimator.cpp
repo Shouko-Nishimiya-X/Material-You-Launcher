@@ -3,6 +3,7 @@
 
 #include <QApplication>
 #include <QDialog>
+#include <QEasingCurve>
 #include <QEvent>
 #include <QMenu>
 #include <QPainter>
@@ -11,11 +12,18 @@
 #include <QWidget>
 
 namespace {
-void animate(QWidget* target, const QByteArray& property, const QVariant& from, const QVariant& to, int duration)
+QEasingCurve expressiveSpring()
+{
+    QEasingCurve curve(QEasingCurve::OutBack);
+    curve.setOvershoot(0.65);
+    return curve;
+}
+
+void animate(QWidget* target, const QByteArray& property, const QVariant& from, const QVariant& to, int duration, const QEasingCurve& curve = QEasingCurve::OutCubic)
 {
     auto* animation = new QPropertyAnimation(target, property, target);
     animation->setDuration(duration);
-    animation->setEasingCurve(QEasingCurve::OutCubic);
+    animation->setEasingCurve(curve);
     animation->setStartValue(from);
     animation->setEndValue(to);
     animation->start(QAbstractAnimation::DeleteWhenStopped);
@@ -91,7 +99,7 @@ bool UiAnimator::eventFilter(QObject* watched, QEvent* event)
     widget->setWindowOpacity(0);
     animate(widget, "windowOpacity", 0.0, 1.0, popup ? 150 : 220);
     if (menu)
-        animate(widget, "pos", widget->pos() - QPoint(0, 10), widget->pos(), 180);
+        animate(widget, "pos", widget->pos() - QPoint(0, 10), widget->pos(), 220, expressiveSpring());
     return false;
 }
 
@@ -103,6 +111,7 @@ void UiAnimator::reveal(QWidget* parent, const QRect& area)
     veil->raise();
     auto* fade = new QVariantAnimation(veil);
     fade->setDuration(220);
+    fade->setEasingCurve(QEasingCurve::OutCubic);
     fade->setStartValue(1.0);
     fade->setEndValue(0.0);
     QObject::connect(fade, &QVariantAnimation::valueChanged, veil, [veil](const QVariant& value) {

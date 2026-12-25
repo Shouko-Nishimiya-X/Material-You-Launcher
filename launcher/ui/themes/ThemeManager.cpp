@@ -31,8 +31,6 @@
 #include "ui/themes/CustomTheme.h"
 #include "ui/themes/DarkTheme.h"
 #include "ui/themes/ExpressiveTheme.h"
-#include "ui/themes/MmlLightTheme.h"
-#include "ui/themes/MmlTheme.h"
 #include "ui/themes/GruvboxTheme.h"
 #include "ui/themes/SystemTheme.h"
 

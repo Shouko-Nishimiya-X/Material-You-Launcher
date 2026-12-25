@@ -611,8 +611,8 @@ void HomeView::paintEvent(QPaintEvent*)
         const double t = m_time * (1 + g) + i * 1.7;
         const QPointF o = d.topLeft();
         blob(p, o + QPointF(188 + 10 * qSin(t * 0.8), 34 + 8 * qCos(t * 0.6)), 36, 8, QColor(255, 255, 255, selected ? 45 : 18), m_time, 0.6);
-        blob(p, o + QPointF(198 + 8 * qCos(t * 0.5), 194 + 5 * qSin(t)), 26, 4, QColor(239, 184, 200, selected ? 90 : 45), m_time, -0.9);
-        blob(p, o + QPointF(20 + 7 * qSin(t * 0.7), 24 + 7 * qSin(t * 0.9)), 24, 5, QColor(208, 188, 255, selected ? 70 : 35), m_time, 0.8);
+        blob(p, o + QPointF(198 + 8 * qCos(t * 0.5), 194 + 5 * qSin(t)), 26, 4, Monet::tint(QColor(239, 184, 200, selected ? 90 : 45)), m_time, -0.9);
+        blob(p, o + QPointF(20 + 7 * qSin(t * 0.7), 24 + 7 * qSin(t * 0.9)), 24, 5, Monet::tint(QColor(208, 188, 255, selected ? 70 : 35)), m_time, 0.8);
         p.restore();
         const QPoint center(d.center().x(), d.y() + 74);
         blob(p, center, 48 + 5 * g, shapes[i % 5], colors[i % 5], m_time, selected ? 0.7 : 0.25);
