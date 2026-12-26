@@ -2,6 +2,7 @@
 #pragma once
 
 #include <QElapsedTimer>
+#include <QIcon>
 #include <QTimer>
 #include <QWidget>
 
@@ -10,6 +11,7 @@ class LoadingIndicator : public QWidget {
     Q_OBJECT
    public:
     explicit LoadingIndicator(QWidget* parent = nullptr);
+    void setIcon(const QIcon& icon);
     QSize sizeHint() const override { return { 48, 48 }; }
     QSize minimumSizeHint() const override { return { 24, 24 }; }
 
@@ -21,4 +23,5 @@ class LoadingIndicator : public QWidget {
    private:
     QTimer m_timer;
     QElapsedTimer m_clock;
+    QIcon m_icon;
 };

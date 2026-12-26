@@ -50,6 +50,15 @@ class ExpressiveIndicatorStyle final : public HintOverrideProxyStyle {
    public:
     explicit ExpressiveIndicatorStyle(QStyle* base) : HintOverrideProxyStyle(base) {}
 
+    int pixelMetric(PixelMetric metric, const QStyleOption* option = nullptr, const QWidget* widget = nullptr) const override
+    {
+        if (metric == PM_IndicatorWidth || metric == PM_IndicatorHeight || metric == PM_ExclusiveIndicatorWidth ||
+            metric == PM_ExclusiveIndicatorHeight) {
+            return 18;
+        }
+        return HintOverrideProxyStyle::pixelMetric(metric, option, widget);
+    }
+
     void drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* painter,
                        const QWidget* widget = nullptr) const override
     {
@@ -60,7 +69,7 @@ class ExpressiveIndicatorStyle final : public HintOverrideProxyStyle {
 
         const bool checked = option->state.testFlag(State_On);
         const bool enabled = option->state.testFlag(State_Enabled);
-        const QRectF rect = QRectF(option->rect).adjusted(1.5, 1.5, -1.5, -1.5);
+        const QRectF rect = QRectF(option->rect).adjusted(1.2, 1.2, -1.2, -1.2);
         const QColor accent = option->palette.color(QPalette::Link);
         const QColor outline = option->palette.color(QPalette::ButtonText);
 
@@ -71,15 +80,15 @@ class ExpressiveIndicatorStyle final : public HintOverrideProxyStyle {
         QPen border(checked ? accent : outline, 1.8);
         painter->setPen(border);
         painter->setBrush(checked ? accent : Qt::NoBrush);
-        painter->drawRoundedRect(rect, element == PE_IndicatorRadioButton ? rect.width() / 2.0 : 5.0,
-                                 element == PE_IndicatorRadioButton ? rect.height() / 2.0 : 5.0);
+        const qreal corner = element == PE_IndicatorRadioButton ? rect.width() / 2.0 : 4.5;
+        painter->drawRoundedRect(rect, corner, corner);
 
         if (checked) {
             QPainterPath tick;
             tick.moveTo(rect.left() + rect.width() * 0.23, rect.top() + rect.height() * 0.52);
             tick.lineTo(rect.left() + rect.width() * 0.43, rect.top() + rect.height() * 0.70);
             tick.lineTo(rect.left() + rect.width() * 0.78, rect.top() + rect.height() * 0.32);
-            painter->setPen(QPen(option->palette.color(QPalette::Window), 2.0,
+            painter->setPen(QPen(QColor(20, 18, 24), 2.2,
                                  Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             painter->setBrush(Qt::NoBrush);
             painter->drawPath(tick);

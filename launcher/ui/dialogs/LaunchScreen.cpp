@@ -8,6 +8,8 @@
 #include <limits>
 
 #include "Application.h"
+#include "BaseInstance.h"
+#include "icons/IconList.h"
 #include "launch/LaunchTask.h"
 #include "launch/LogModel.h"
 #include "settings/SettingsObject.h"
@@ -76,7 +78,10 @@ LaunchScreen::LaunchScreen(const QString& instanceName, LaunchTask* launcher, QW
     layout->setSpacing(10);
 
     auto* indicator = new LoadingIndicator(this);
-    indicator->setFixedSize(96, 96);
+    indicator->setFixedSize(112, 112);
+    if (launcher && launcher->instance()) {
+        indicator->setIcon(APPLICATION->icons()->getIcon(launcher->instance()->iconKey()));
+    }
     layout->addWidget(indicator, 0, Qt::AlignHCenter);
 
     auto* name = new QLabel(instanceName, this);

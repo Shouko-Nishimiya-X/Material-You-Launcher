@@ -51,6 +51,12 @@ LoadingIndicator::LoadingIndicator(QWidget* parent) : QWidget(parent)
     m_clock.start();
 }
 
+void LoadingIndicator::setIcon(const QIcon& icon)
+{
+    m_icon = icon;
+    update();
+}
+
 void LoadingIndicator::showEvent(QShowEvent* event)
 {
     m_timer.start();
@@ -91,8 +97,17 @@ void LoadingIndicator::paintEvent(QPaintEvent*)
 
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing);
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    painter.save();
     painter.translate(rect().center());
     // slow constant spin plus a quarter turn on every morph
     painter.rotate(std::fmod(now * 0.05 + 90.0 * (step + t), 360.0));
     painter.fillPath(path, palette().color(QPalette::Highlight));
+    painter.restore();
+
+    if (!m_icon.isNull()) {
+        const int iconPx = qRound(qMin(width(), height()) * 0.50);
+        const QRect iconRect((width() - iconPx) / 2, (height() - iconPx) / 2, iconPx, iconPx);
+        m_icon.paint(&painter, iconRect);
+    }
 }

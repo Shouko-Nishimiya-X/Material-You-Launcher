@@ -521,8 +521,12 @@ void HomeView::paintEvent(QPaintEvent*)
         const int lobes[] = { 9, 4, 8, 5, 10, 6 };
         const bool current = i == 0;
         const double h = glow(Nav + i);
-        const QColor base = current ? kPrimary : kTonal;
-        const QColor target = current ? kPrimary : kContainer;
+        const QColor navPalette[] = { QColor("#d0bcff"), QColor("#b4befe"), QColor("#efb8c8"), QColor("#f2c98a"), QColor("#9ecaff"), QColor("#a8dab5") };
+        const QColor navTint = Monet::tint(navPalette[i % 6]);
+        QColor base = navTint;
+        base.setAlpha(current ? 255 : 58);
+        QColor target = navTint;
+        target.setAlpha(current ? 255 : 108);
         const QColor navColor = QColor::fromRgbF(
             base.redF() + (target.redF() - base.redF()) * h,
             base.greenF() + (target.greenF() - base.greenF()) * h,
@@ -533,7 +537,7 @@ void HomeView::paintEvent(QPaintEvent*)
         p.save();
         p.translate(c);
         p.scale(1 + 0.07 * h, 1 + 0.07 * h);
-        icon(p, i, { 0, 0 }, current ? kOnPrimary : kText);
+        icon(p, i, { 0, 0 }, current ? kOnPrimary : navTint);
         p.restore();
         text(p, QRectF(static_cast<qreal>(r.x()), static_cast<qreal>(r.y() + 46), static_cast<qreal>(r.width()), 20.0), navLabels[i], 13, kText, Qt::AlignCenter, i == 0);
         if (m_keyboardFocus == Nav + i) focusOutline(p, r, 18);
