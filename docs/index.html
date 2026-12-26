@@ -349,7 +349,8 @@
       box-shadow: 0 42px 96px rgba(0, 0, 0, 0.72);
     }
 
-    .showcase img {
+    .showcase img,
+    .showcase video {
       width: 100%;
       height: auto;
       display: block;
@@ -980,6 +981,19 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
+
+    @keyframes showcaseFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .showcase.visible {
+      animation: showcaseFloat 6s ease-in-out infinite;
+    }
+    .showcase.visible:hover {
+      animation-play-state: paused;
+      transform: translateY(-8px) scale(1.008);
+    }
+
     @media (max-width: 640px) {
       nav {
         border-radius: 24px;
@@ -1088,7 +1102,10 @@
     </header>
 
     <section class="showcase reveal" aria-label="Captura de pantalla del launcher">
-      <img src="assets/captura.png" alt="Material Minecraft Launcher 12.8.6" />
+      <video autoplay loop muted playsinline preload="auto" poster="assets/captura.png" aria-label="Material Minecraft Launcher 12.8.6">
+        <source src="assets/captura.mp4" type="video/mp4" />
+        <img src="assets/captura.png" alt="Material Minecraft Launcher 12.8.6" />
+      </video>
     </section>
 
     <div class="wave-divider" aria-hidden="true">
@@ -1365,28 +1382,58 @@
       })
       .catch(() => {});
 
-    // Load GitHub contributors dynamically (excluding owner who is pinned first)
-    fetch("https://api.github.com/repos/Shouko-Nishimiya-X/Material-You-Launcher/contributors?per_page=18")
-      .then(r => r.ok ? r.json() : [])
-      .then(list => {
-        const container = document.getElementById("contributors");
-        if (!Array.isArray(list) || !container) return;
-        list
-          .filter(u => u && u.login && u.login.toLowerCase() !== "shouko-nishimiya-x" && u.type === "User")
-          .slice(0, 12)
-          .forEach(user => {
-            const a = document.createElement("a");
-            a.className = "person-card";
-            a.href = user.html_url;
-            a.target = "_blank";
-            a.rel = "noopener";
-            a.innerHTML = `<img src="${user.avatar_url}&s=96" alt="${user.login}" loading="lazy" />` +
-              `<div class="person-info"><span class="person-name">${user.login}</span>` +
-              `<span class="person-role" data-i18n="role_contrib">${copy[currentLang].role_contrib}</span></div>`;
-            container.appendChild(a);
-          });
-      })
-      .catch(() => {});
+    // Render GitHub contributors (guaranteed fallback + live API with 1h cache)
+    const fallbackContributors = [
+      "Trial97", "peterix", "Scrumplex", "TheKodeToad", "flowln", "getchoo",
+      "Ryex", "Octol1ttle", "DioEgizio", "notwindstone", "so5iso4ka", "timoreo22",
+      "Forkk", "TayouVR"
+    ];
+
+    function renderContributors(users) {
+      const container = document.getElementById("contributors");
+      if (!container) return;
+      const seen = new Set(["shouko-nishimiya-x"]);
+      container.querySelectorAll(".person-card:not(.owner)").forEach(el => el.remove());
+      users
+        .filter(u => u && u.login && !seen.has(u.login.toLowerCase()))
+        .slice(0, 14)
+        .forEach(user => {
+          seen.add(user.login.toLowerCase());
+          const a = document.createElement("a");
+          a.className = "person-card";
+          a.href = user.html_url || `https://github.com/${user.login}`;
+          a.target = "_blank";
+          a.rel = "noopener";
+          const avatar = user.avatar_url
+            ? (user.avatar_url.includes("?") ? `${user.avatar_url}&s=96` : `${user.avatar_url}?s=96`)
+            : `https://github.com/${user.login}.png?size=96`;
+          a.innerHTML = `<img src="${avatar}" alt="${user.login}" loading="lazy" />` +
+            `<div class="person-info"><span class="person-name">${user.login}</span>` +
+            `<span class="person-role" data-i18n="role_contrib">${copy[currentLang].role_contrib}</span></div>`;
+          container.appendChild(a);
+        });
+    }
+
+    // Show fallback contributors immediately so they never disappear on rate limits
+    renderContributors(fallbackContributors.map(login => ({ login })));
+
+    try {
+      const cached = JSON.parse(localStorage.getItem("mml_contributors_v1") || "null");
+      if (cached && Array.isArray(cached.data) && (Date.now() - cached.ts) < 3600000) {
+        renderContributors(cached.data);
+      } else {
+        fetch("https://api.github.com/repos/Shouko-Nishimiya-X/Material-You-Launcher/contributors?per_page=18")
+          .then(r => r.ok ? r.json() : null)
+          .then(list => {
+            if (!Array.isArray(list)) return;
+            const filtered = list.filter(u => u && u.login && u.type === "User");
+            if (!filtered.length) return;
+            try { localStorage.setItem("mml_contributors_v1", JSON.stringify({ ts: Date.now(), data: filtered })); } catch {}
+            renderContributors(filtered);
+          })
+          .catch(() => {});
+      }
+    } catch {}
 
     // In-page Releases modal
     const relModal = document.getElementById("releases-modal");
