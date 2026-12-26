@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "UiAnimator.h"
 
+#include <QAbstractButton>
 #include <QApplication>
 #include <QDialog>
 #include <QEasingCurve>
@@ -12,16 +13,47 @@
 #include <QTabWidget>
 #include <QVariantAnimation>
 #include <QWidget>
+#include <cmath>
 
 namespace {
+// Material 3 Expressive "Fast Spatial" underdamped harmonic spring:
+// fast launch, crisp elastic overshoot, smooth damped settle.
+qreal m3SpatialSpringFn(qreal t)
+{
+    if (t <= 0.0)
+        return 0.0;
+    if (t >= 1.0)
+        return 1.0;
+    constexpr qreal zeta = 0.62;
+    constexpr qreal omega = 18.0;
+    const qreal wd = omega * std::sqrt(1.0 - zeta * zeta);
+    const qreal decay = std::exp(-zeta * omega * t);
+    const qreal value = 1.0 - decay * (std::cos(wd * t) + (zeta * omega / wd) * std::sin(wd * t));
+    return value + (1.0 - value) * std::pow(t, 6);
+}
+
+// Material 3 Expressive "Effects" curve: strictly [0, 1] for opacity & reveals.
+qreal m3EffectsFn(qreal t)
+{
+    const qreal inv = 1.0 - qBound(0.0, t, 1.0);
+    return 1.0 - inv * inv * inv;
+}
+
 QEasingCurve expressiveSpring()
 {
-    QEasingCurve curve(QEasingCurve::OutBack);
-    curve.setOvershoot(0.55);
+    QEasingCurve curve;
+    curve.setCustomType(m3SpatialSpringFn);
     return curve;
 }
 
-void animate(QWidget* target, const QByteArray& property, const QVariant& from, const QVariant& to, int duration, const QEasingCurve& curve = QEasingCurve::OutCubic)
+QEasingCurve expressiveEffects()
+{
+    QEasingCurve curve;
+    curve.setCustomType(m3EffectsFn);
+    return curve;
+}
+
+void animate(QWidget* target, const QByteArray& property, const QVariant& from, const QVariant& to, int duration, const QEasingCurve& curve)
 {
     auto* animation = new QPropertyAnimation(target, property, target);
     animation->setDuration(duration);
@@ -109,13 +141,38 @@ void bindTransitions(QWidget* widget)
         });
     }
 }
+
+// Subtle spring rebound when releasing buttons for tactile Material 3 Expressive feedback
+void bounceButton(QAbstractButton* btn)
+{
+    if (!btn || !btn->isVisible() || !btn->isEnabled())
+        return;
+    if (btn->property("m3Bouncing").toBool())
+        return;
+    const QPoint rest = btn->pos();
+    btn->setProperty("m3Bouncing", true);
+    auto* anim = new QPropertyAnimation(btn, "pos", btn);
+    anim->setDuration(320);
+    anim->setEasingCurve(expressiveSpring());
+    anim->setStartValue(rest + QPoint(0, 2));
+    anim->setEndValue(rest);
+    QObject::connect(anim, &QPropertyAnimation::finished, btn, [btn] { btn->setProperty("m3Bouncing", false); });
+    anim->start(QAbstractAnimation::DeleteWhenStopped);
+}
 }  // namespace
 
 bool UiAnimator::eventFilter(QObject* watched, QEvent* event)
 {
-    if ((event->type() != QEvent::Show && event->type() != QEvent::Polish) || !watched->isWidgetType())
+    if (!watched->isWidgetType())
         return false;
     auto* widget = static_cast<QWidget*>(watched);
+    if (event->type() == QEvent::MouseButtonRelease) {
+        if (auto* btn = qobject_cast<QAbstractButton*>(widget))
+            bounceButton(btn);
+        return false;
+    }
+    if (event->type() != QEvent::Show && event->type() != QEvent::Polish)
+        return false;
     if (event->type() == QEvent::Polish)
         bindTransitions(widget);
     if (!widget->isWindow())
@@ -130,12 +187,12 @@ bool UiAnimator::eventFilter(QObject* watched, QEvent* event)
     if (!popup && !dialog)
         return false;
     widget->setWindowOpacity(0);
-    animate(widget, "windowOpacity", 0.0, 1.0, tip ? 140 : (popup ? 160 : 190));
+    animate(widget, "windowOpacity", 0.0, 1.0, tip ? 150 : (popup ? 170 : 210), expressiveEffects());
     if (!widget->pos().isNull()) {
         if (menu)
-            animate(widget, "pos", widget->pos() - QPoint(0, 8), widget->pos(), 200, expressiveSpring());
+            animate(widget, "pos", widget->pos() - QPoint(0, 12), widget->pos(), 380, expressiveSpring());
         else if (tip)
-            animate(widget, "pos", widget->pos() + QPoint(0, 6), widget->pos(), 170, expressiveSpring());
+            animate(widget, "pos", widget->pos() + QPoint(0, 8), widget->pos(), 320, expressiveSpring());
     }
     return false;
 }
@@ -149,8 +206,8 @@ void UiAnimator::reveal(QWidget* parent, const QRect& area)
     veil->show();
     veil->raise();
     auto* fade = new QVariantAnimation(veil);
-    fade->setDuration(200);
-    fade->setEasingCurve(QEasingCurve::OutCubic);
+    fade->setDuration(240);
+    fade->setEasingCurve(expressiveEffects());
     fade->setStartValue(1.0);
     fade->setEndValue(0.0);
     QObject::connect(fade, &QVariantAnimation::valueChanged, veil, [veil](const QVariant& value) {
