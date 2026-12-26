@@ -17,7 +17,7 @@ namespace {
 QEasingCurve expressiveSpring()
 {
     QEasingCurve curve(QEasingCurve::OutBack);
-    curve.setOvershoot(0.65);
+    curve.setOvershoot(0.55);
     return curve;
 }
 
@@ -45,13 +45,12 @@ class Veil : public QWidget {
     }
 };
 
-// Material You corners for menus, submenus, drop-down lists and tooltips/toasts
+// Material You corners for menus, submenus and tooltips (combo popups stay opaque & anchored)
 void roundPopup(QWidget* popup)
 {
     const bool menu = qobject_cast<QMenu*>(popup);
-    const bool combo = popup->inherits("QComboBoxPrivateContainer");
     const bool tip = popup->inherits("QTipLabel");
-    if (!menu && !combo && !tip)
+    if (!menu && !tip)
         return;
     if (!popup->testAttribute(Qt::WA_TranslucentBackground)) {
         // only possible before the native window exists
@@ -71,22 +70,16 @@ void roundPopup(QWidget* popup)
     const QString dis = colors.color(QPalette::Disabled, QPalette::ButtonText).name();
     QString sheet;
     if (menu) {
-        sheet = QString("QMenu { background: %1; color: %2; border: 1px solid %3; border-radius: 18px; padding: 6px; }"
-                        "QMenu::item { padding: 7px 28px 7px 32px; border-radius: 12px; }"
-                        "QMenu::item:selected { background: %4; color: %5; }"
+        sheet = QString("QMenu { background-color: %1; color: %2; border: 1px solid %3; border-radius: 14px; padding: 6px; }"
+                        "QMenu::item { padding: 7px 28px 7px 32px; border-radius: 10px; }"
+                        "QMenu::item:selected { background-color: %4; color: %5; }"
                         "QMenu::item:disabled { color: %6; }"
                         "QMenu::icon { left: 10px; }"
-                        "QMenu::separator { height: 1px; background: %3; margin: 4px 10px; }")
+                        "QMenu::separator { height: 1px; background-color: %3; margin: 4px 10px; }")
                     .arg(back, text, border, hi, hiText, dis);
-    } else if (combo) {
-        sheet = QString("QComboBoxPrivateContainer { background: %1; border: 1px solid %2; border-radius: 16px; padding: 6px; }"
-                        "QAbstractItemView { background: transparent; border: none; outline: none; }"
-                        "QAbstractItemView::item { padding: 6px 12px; border-radius: 10px; color: %3; }"
-                        "QAbstractItemView::item:selected { background: %4; color: %5; }")
-                    .arg(back, border, text, hi, hiText);
     } else {
-        sheet = QString("QTipLabel { background: %1; color: %2; border: 1px solid %3; border-radius: 12px; padding: 6px 12px; }")
-                    .arg(colors.color(QPalette::AlternateBase).name(), text, border);
+        sheet = QString("QTipLabel { background-color: %1; color: %2; border: 1px solid %3; border-radius: 10px; padding: 6px 12px; }")
+                    .arg(colors.color(QPalette::ToolTipBase).name(), colors.color(QPalette::ToolTipText).name(), border);
     }
     if (popup->styleSheet() != sheet)
         popup->setStyleSheet(sheet);
@@ -95,6 +88,8 @@ void roundPopup(QWidget* popup)
 // Smooth reveal transition whenever tabs or stacked pages switch anywhere in the UI
 void bindTransitions(QWidget* widget)
 {
+    if (widget->isWindow() || widget->inherits("QComboBoxPrivateContainer"))
+        return;
     if (widget->property("m3TransitionBound").toBool())
         return;
     if (auto* tabs = qobject_cast<QTabWidget*>(widget)) {
@@ -129,23 +124,18 @@ bool UiAnimator::eventFilter(QObject* watched, QEvent* event)
     if (event->type() == QEvent::Polish)
         return false;
     const bool menu = qobject_cast<QMenu*>(widget);
-    const bool combo = widget->inherits("QComboBoxPrivateContainer");
     const bool tip = widget->inherits("QTipLabel");
-    const bool popup = menu || combo || tip;
+    const bool popup = menu || tip;
     const bool dialog = qobject_cast<QDialog*>(widget) != nullptr;
     if (!popup && !dialog)
         return false;
     widget->setWindowOpacity(0);
-    animate(widget, "windowOpacity", 0.0, 1.0, tip ? 140 : (popup ? 160 : 210));
+    animate(widget, "windowOpacity", 0.0, 1.0, tip ? 140 : (popup ? 160 : 190));
     if (!widget->pos().isNull()) {
         if (menu)
-            animate(widget, "pos", widget->pos() - QPoint(0, 10), widget->pos(), 220, expressiveSpring());
-        else if (combo)
             animate(widget, "pos", widget->pos() - QPoint(0, 8), widget->pos(), 200, expressiveSpring());
         else if (tip)
-            animate(widget, "pos", widget->pos() + QPoint(0, 6), widget->pos(), 180, expressiveSpring());
-        else if (dialog)
-            animate(widget, "pos", widget->pos() + QPoint(0, 12), widget->pos(), 240, expressiveSpring());
+            animate(widget, "pos", widget->pos() + QPoint(0, 6), widget->pos(), 170, expressiveSpring());
     }
     return false;
 }
@@ -159,7 +149,7 @@ void UiAnimator::reveal(QWidget* parent, const QRect& area)
     veil->show();
     veil->raise();
     auto* fade = new QVariantAnimation(veil);
-    fade->setDuration(220);
+    fade->setDuration(200);
     fade->setEasingCurve(QEasingCurve::OutCubic);
     fade->setStartValue(1.0);
     fade->setEndValue(0.0);

@@ -35,6 +35,7 @@
  */
 #include "ITheme.h"
 #include <QDir>
+#include <QFont>
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyleFactory>
@@ -60,7 +61,7 @@ class ExpressiveIndicatorStyle final : public HintOverrideProxyStyle {
         const bool checked = option->state.testFlag(State_On);
         const bool enabled = option->state.testFlag(State_Enabled);
         const QRectF rect = QRectF(option->rect).adjusted(1.5, 1.5, -1.5, -1.5);
-        const QColor accent = option->palette.color(QPalette::Highlight);
+        const QColor accent = option->palette.color(QPalette::Link);
         const QColor outline = option->palette.color(QPalette::ButtonText);
 
         painter->save();
@@ -78,7 +79,7 @@ class ExpressiveIndicatorStyle final : public HintOverrideProxyStyle {
             tick.moveTo(rect.left() + rect.width() * 0.23, rect.top() + rect.height() * 0.52);
             tick.lineTo(rect.left() + rect.width() * 0.43, rect.top() + rect.height() * 0.70);
             tick.lineTo(rect.left() + rect.width() * 0.78, rect.top() + rect.height() * 0.32);
-            painter->setPen(QPen(option->palette.color(QPalette::HighlightedText), 1.9,
+            painter->setPen(QPen(option->palette.color(QPalette::Window), 2.0,
                                  Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             painter->setBrush(Qt::NoBrush);
             painter->drawPath(tick);
@@ -94,6 +95,12 @@ void ITheme::apply(bool)
     auto* baseStyle = QStyleFactory::create(qtTheme());
     QApplication::setStyle(id() == "m3-expressive" ? static_cast<QStyle*>(new ExpressiveIndicatorStyle(baseStyle))
                                                     : static_cast<QStyle*>(new HintOverrideProxyStyle(baseStyle)));
+    if (id() == "m3-expressive") {
+        QFont font;
+        font.setFamilies({ QStringLiteral("Segoe UI Variable Text"), QStringLiteral("Roboto"), QStringLiteral("Inter"), QStringLiteral("Segoe UI") });
+        font.setPointSize(10);
+        QApplication::setFont(font);
+    }
     QApplication::setPalette(colorScheme());
     APPLICATION->setStyleSheet(appStyleSheet());
     QDir::setSearchPaths("theme", searchPaths());
