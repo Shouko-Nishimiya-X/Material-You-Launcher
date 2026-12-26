@@ -117,15 +117,15 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       font-weight: 700;
       font-size: 0.98rem;
       letter-spacing: -0.01em;
     }
 
     .brand img {
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       display: block;
     }
 
@@ -172,7 +172,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       padding: 10px 22px;
       border-radius: 999px;
       text-decoration: none;
@@ -255,8 +255,8 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 16px;
+      gap: 6px;
+      padding: 5px 14px 5px 10px;
       border-radius: 999px;
       background: rgba(79, 55, 139, 0.52);
       border: 1px solid rgba(208, 188, 255, 0.32);
@@ -446,6 +446,419 @@
       text-decoration: underline;
     }
 
+
+    /* Expressive scalloped rotating shapes (inspired by HomeView) */
+    .m3-shape {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.16;
+      animation: spinSlow 28s linear infinite;
+    }
+    .m3-shape-a { width: 220px; height: 220px; top: 14%; left: 3%; }
+    .m3-shape-b { width: 180px; height: 180px; bottom: 16%; right: 4%; animation-direction: reverse; animation-duration: 24s; }
+    .m3-shape-c { width: 130px; height: 130px; top: 62%; left: 6%; animation-duration: 20s; }
+
+    /* Creators & Contributors */
+    .people-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 56px;
+    }
+    .person-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(29, 27, 32, 0.9);
+      border: 1px solid rgba(73, 69, 79, 0.8);
+      border-radius: 999px;
+      padding: 8px 18px 8px 8px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.35s var(--spring), border-color 0.25s var(--effects), background-color 0.25s var(--effects);
+    }
+    .person-card:hover {
+      transform: translateY(-4px) scale(1.03);
+      border-color: var(--primary);
+      background: rgba(45, 40, 56, 0.96);
+    }
+    .person-card:active {
+      border-radius: 16px;
+      transform: scale(0.96);
+    }
+    .person-card.owner {
+      border-color: rgba(208, 188, 255, 0.65);
+      background: rgba(79, 55, 139, 0.35);
+    }
+    .person-card img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: var(--surface-high);
+    }
+    .person-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+    .person-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .person-role {
+      font-size: 0.78rem;
+      color: var(--primary);
+    }
+
+
+    /* Expressive multi-layer logo shape */
+    .logo-wrap {
+      width: 156px;
+      height: 156px;
+    }
+    .logo-m3-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .logo-m3-outer {
+      transform-origin: center;
+      animation: spinSlow 16s linear infinite;
+      opacity: 0.45;
+    }
+    .logo-m3-inner {
+      transform-origin: center;
+      animation: spinSlow 11s linear infinite reverse;
+      opacity: 0.85;
+    }
+    .logo-wrap img {
+      width: 96px;
+      height: 96px;
+    }
+
+    /* Extra background M3 shapes */
+    .m3-shape-d { width: 170px; height: 170px; top: 38%; right: 6%; animation-duration: 26s; }
+    .m3-shape-e { width: 140px; height: 140px; bottom: 8%; left: 10%; animation-duration: 22s; animation-direction: reverse; }
+    .m3-shape-f { width: 110px; height: 110px; top: 18%; right: 16%; animation-duration: 19s; }
+
+    /* OS Downloads picker */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+    .dl-card {
+      background: rgba(29, 27, 32, 0.92);
+      border: 1px solid rgba(73, 69, 79, 0.82);
+      border-radius: 26px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.35s var(--spring), border-color 0.25s var(--effects);
+    }
+    .dl-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary);
+    }
+    .dl-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dl-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+    .dl-card h3 {
+      font-size: 1.08rem;
+    }
+    .dl-card small {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .dl-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    .dl-links a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-high);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background-color 0.2s var(--effects), border-radius 0.25s var(--spring), transform 0.25s var(--spring);
+    }
+    .dl-links a:hover {
+      background: var(--container);
+      color: #e8def8;
+      transform: translateX(3px);
+    }
+    .dl-links a:active {
+      border-radius: 10px;
+      transform: scale(0.97);
+    }
+    .dl-links a span:last-child {
+      color: var(--primary);
+      font-size: 0.78rem;
+    }
+
+
+    /* Compact OS download cards */
+    .dl-grid {
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      margin-bottom: 48px;
+    }
+    .dl-card {
+      padding: 14px 16px;
+      border-radius: 22px;
+      gap: 10px;
+    }
+    .dl-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      padding: 4px;
+    }
+    .dl-badge svg {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+    .dl-card h3 {
+      font-size: 0.98rem;
+      line-height: 1.2;
+    }
+    .dl-card small {
+      font-size: 0.76rem;
+    }
+    .dl-links {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .dl-links a {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      gap: 6px;
+      width: auto;
+    }
+    .dl-links a:hover {
+      transform: translateY(-2px);
+    }
+    .dl-links a span:last-child {
+      font-size: 0.7rem;
+      opacity: 0.9;
+    }
+
+    /* Extra M3 background shapes (10 total) */
+    .m3-shape-g { width: 96px; height: 96px; top: 8%; left: 32%; animation-duration: 21s; animation-direction: reverse; }
+    .m3-shape-h { width: 124px; height: 124px; top: 52%; left: 26%; animation-duration: 27s; }
+    .m3-shape-i { width: 108px; height: 108px; bottom: 24%; right: 24%; animation-duration: 23s; animation-direction: reverse; }
+    .m3-shape-j { width: 88px; height: 88px; top: 72%; right: 10%; animation-duration: 17s; }
+
+
+    /* Compact non-invasive feature cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 44px;
+    }
+    .card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(29, 27, 32, 0.58);
+      border: 1px solid rgba(73, 69, 79, 0.55);
+      border-radius: 18px;
+      padding: 12px 14px;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(208, 188, 255, 0.45);
+      background: rgba(38, 35, 44, 0.72);
+    }
+    .card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      margin-bottom: 0;
+      padding: 4px;
+      font-size: 1rem;
+    }
+    .card-icon svg {
+      width: 30px;
+      height: 30px;
+      display: block;
+    }
+    .card-body {
+      min-width: 0;
+    }
+    .card h3 {
+      font-size: 0.94rem;
+      margin-bottom: 2px;
+      line-height: 1.25;
+    }
+    .card p {
+      font-size: 0.82rem;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .dl-badge-plain {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+
+    /* In-page Releases modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(10, 8, 14, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--effects);
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid rgba(208, 188, 255, 0.28);
+      border-radius: 28px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.65);
+      transform: translateY(18px) scale(0.95);
+      transition: transform 0.35s var(--spring);
+      overflow: hidden;
+    }
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(73, 69, 79, 0.65);
+    }
+    .modal-head h2 {
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .modal-close {
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface-high);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.2s var(--effects), transform 0.25s var(--spring);
+    }
+    .modal-close:hover {
+      background: var(--tonal);
+      transform: rotate(90deg) scale(1.06);
+    }
+    .modal-body {
+      padding: 16px 20px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .rel-item {
+      background: rgba(43, 41, 48, 0.65);
+      border: 1px solid rgba(73, 69, 79, 0.65);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+    .rel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .rel-tag {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+    .rel-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .rel-notes {
+      font-size: 0.84rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+    .rel-assets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .rel-assets a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid rgba(73, 69, 79, 0.75);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      transition: background-color 0.2s var(--effects), border-color 0.2s var(--effects);
+    }
+    .rel-assets a:hover {
+      background: var(--container);
+      border-color: var(--primary);
+    }
+
     @media (max-width: 640px) {
       nav {
         border-radius: 24px;
@@ -481,6 +894,36 @@
   <div class="blob blob-1"></div>
   <div class="blob blob-2"></div>
   <div class="blob blob-3"></div>
+  <svg class="m3-shape m3-shape-a" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 6 C72 6 77 18 89 19 C101 20 107 31 105 43 C103 55 113 62 110 74 C107 86 95 89 89 99 C83 109 71 110 60 107 C49 110 37 109 31 99 C25 89 13 86 10 74 C7 62 17 55 15 43 C13 31 19 20 31 19 C43 18 48 6 60 6 Z" fill="#d0bcff"/>
+  </svg>
+  <svg class="m3-shape m3-shape-b" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 8 C75 8 83 22 96 29 C109 36 112 52 108 66 C104 80 96 93 83 100 C70 107 50 107 37 100 C24 93 16 80 12 66 C8 52 11 36 24 29 C37 22 45 8 60 8 Z" fill="#9ecaff"/>
+  </svg>
+  <svg class="m3-shape m3-shape-d" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 8 C72 8 79 19 91 21 C103 23 111 34 108 46 C105 58 115 68 109 79 C103 90 91 92 82 101 C73 110 60 112 49 106 C38 100 29 94 21 84 C13 74 9 61 14 49 C19 37 23 24 35 19 C47 14 48 8 60 8 Z" fill="#a8dab5"/>
+  </svg>
+  <svg class="m3-shape m3-shape-e" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 10 C82 10 92 26 102 42 C112 58 110 82 94 96 C78 110 52 112 34 100 C16 88 8 66 14 46 C20 26 38 10 60 10 Z" fill="#f2c98a"/>
+  </svg>
+  <svg class="m3-shape m3-shape-g" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 8 C74 8 81 20 94 24 C107 28 112 42 108 55 C104 68 110 82 99 93 C88 104 74 110 60 107 C46 110 32 104 21 93 C10 82 16 68 12 55 C8 42 13 28 26 24 C39 20 46 8 60 8 Z" fill="#b4befe"/>
+  </svg>
+  <svg class="m3-shape m3-shape-h" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 12 C78 12 94 24 102 40 C110 56 106 78 94 92 C82 106 60 112 42 104 C24 96 12 78 14 58 C16 38 26 22 42 16 C48 14 54 12 60 12 Z" fill="#efb8c8"/>
+  </svg>
+  <svg class="m3-shape m3-shape-i" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 8 C73 8 80 18 92 22 C104 26 112 38 110 52 C108 66 100 76 92 88 C84 100 72 110 58 108 C44 106 30 98 22 86 C14 74 8 60 12 46 C16 32 28 20 42 14 C48 11 54 8 60 8 Z" fill="#9ecaff"/>
+  </svg>
+  <svg class="m3-shape m3-shape-j" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 10 C78 10 100 22 106 42 C112 62 102 88 82 100 C62 112 36 106 22 88 C8 70 10 42 26 26 C36 16 48 10 60 10 Z" fill="#d0bcff"/>
+  </svg>
+  <svg class="m3-shape m3-shape-f" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 12 C74 12 88 22 96 34 C104 46 110 62 102 76 C94 90 80 106 62 106 C44 106 28 96 20 82 C12 68 12 48 22 34 C32 20 46 12 60 12 Z" fill="#80deea"/>
+  </svg>
+  <svg class="m3-shape m3-shape-c" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+    <path d="M60 10 C80 10 102 22 106 44 C110 66 96 98 72 106 C48 114 20 100 14 76 C8 52 22 24 44 14 C49 12 55 10 60 10 Z" fill="#efb8c8"/>
+  </svg>
 
   <div class="container">
     <nav>
@@ -493,18 +936,21 @@
           <button class="lang-btn active" type="button" data-lang="es">ES</button>
           <button class="lang-btn" type="button" data-lang="en">EN</button>
         </div>
-        <a class="btn btn-tonal" href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher" data-i18n="nav_code">Código</a>
+        <a class="btn btn-tonal" href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.58 2 12.23c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.49 0-.24-.01-1.04-.01-1.89-2.78.62-3.37-1.21-3.37-1.21-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.2 10.2 0 0 0 22 12.23C22 6.58 17.52 2 12 2z"/></svg><span data-i18n="nav_code">Ver código fuente</span></a>
       </div>
     </nav>
 
     <header class="hero">
       <div class="logo-wrap">
-        <div class="logo-halo" aria-hidden="true"></div>
+        <svg class="logo-m3-svg" viewBox="0 0 160 160" fill="none" aria-hidden="true">
+          <path class="logo-m3-outer" d="M80 6 C94 6 101 20 115 22 C129 24 139 36 137 50 C135 64 148 73 145 87 C142 101 128 106 122 119 C116 132 102 135 88 134 C74 133 65 147 52 142 C39 137 37 122 26 113 C15 104 7 91 12 78 C17 65 11 50 20 39 C29 28 43 31 54 22 C65 13 66 6 80 6 Z" fill="#4f378b"/>
+          <path class="logo-m3-inner" d="M80 22 C93 22 100 32 112 37 C124 42 132 53 130 66 C128 79 134 92 126 103 C118 114 106 117 95 124 C84 131 69 131 58 124 C47 117 34 113 28 101 C22 89 28 75 26 62 C24 49 34 39 46 34 C58 29 67 22 80 22 Z" fill="#d0bcff" fill-opacity="0.24" stroke="#d0bcff" stroke-opacity="0.5" stroke-width="1.5"/>
+        </svg>
         <img src="assets/icon.svg" alt="Material Minecraft Launcher" />
       </div>
 
       <div class="badge">
-        <span class="badge-dot" aria-hidden="true"></span>
+        <img src="assets/icon.svg" alt="" style="width:20px;height:20px;display:block;border-radius:5px;" />
         <span id="badge-text">Material 3 Expressive · 12.8.6</span>
       </div>
 
@@ -515,7 +961,7 @@
 
       <div class="hero-cta">
         <a class="btn btn-primary" id="main-dl" href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest" data-i18n="btn_download">Descargar última versión</a>
-        <a class="btn btn-tonal" href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases" data-i18n="btn_releases">Todas las releases</a>
+        <button class="btn btn-tonal" id="open-releases" type="button" style="border:none;font-family:inherit;cursor:pointer;" data-i18n="btn_releases">Todas las releases</button>
       </div>
       <p id="version" aria-live="polite">Versión 12.8.6</p>
     </header>
@@ -533,30 +979,96 @@
     <h2 class="section-title reveal" data-i18n="features_title">Qué incluye la experiencia</h2>
     <section class="grid">
       <article class="card reveal" style="transition-delay: 0.04s">
-        <div class="card-icon c-lav">✦</div>
-        <h3 data-i18n="f1_t">Color dinámico Monet</h3>
-        <p data-i18n="f1_d">Extrae tu paleta OKLab/LCH del fondo de pantalla en Windows y tiñe superficies, botones y formas animadas.</p>
+        <div class="card-icon" style="background: rgba(139, 92, 246, 0.2);"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" fill="#a78bfa"/><circle cx="9.5" cy="10" r="1.4" fill="#fde047"/><circle cx="14.5" cy="10" r="1.4" fill="#38bdf8"/><circle cx="10.2" cy="14.5" r="1.4" fill="#fb7185"/><circle cx="14.2" cy="14.2" r="1.4" fill="#4ade80"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="f1_t">Color dinámico Monet</h3>
+          <p data-i18n="f1_d">Extrae los colores de tu fondo de pantalla en Windows y tiñe superficies, botones y formas animadas.</p>
+        </div>
       </article>
-      <article class="card reveal" style="transition-delay: 0.1s">
-        <div class="card-icon c-sky">◈</div>
-        <h3 data-i18n="f2_t">Física spring expresiva</h3>
-        <p data-i18n="f2_d">Menús, submenús, tooltips, transiciones y botones con rebote elástico y shape morph al presionar.</p>
+      <article class="card reveal" style="transition-delay: 0.08s">
+        <div class="card-icon" style="background: rgba(56, 189, 248, 0.2);"><svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c3-8 5 4 8-4s5 4 8-4"/><circle cx="20" cy="8" r="2" fill="#facc15" stroke="none"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="f2_t">Física spring expresiva</h3>
+          <p data-i18n="f2_d">Menús, submenús, tooltips, transiciones y botones con rebote elástico y shape morph al presionar.</p>
+        </div>
+      </article>
+      <article class="card reveal" style="transition-delay: 0.12s">
+        <div class="card-icon" style="background: rgba(244, 114, 182, 0.2);"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="2" fill="#fb7185"/><rect x="13" y="4" width="7" height="7" rx="2" fill="#38bdf8"/><rect x="4" y="13" width="7" height="7" rx="2" fill="#4ade80"/><rect x="13" y="13" width="7" height="7" rx="2" fill="#fbbf24"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="f3_t">Iconos pastel a color</h3>
+          <p data-i18n="f3_d">Barra lateral animada y paquete integrado de iconos SVG a color estilo Material You.</p>
+        </div>
       </article>
       <article class="card reveal" style="transition-delay: 0.16s">
-        <div class="card-icon c-pink">◉</div>
-        <h3 data-i18n="f3_t">Iconos pastel a color</h3>
-        <p data-i18n="f3_d">Barra lateral animada y tema integrado m3_color con iconos SVG a color estilo Material You.</p>
+        <div class="card-icon" style="background: rgba(74, 222, 128, 0.2);"><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="f4_t">Actualizaciones OTA</h3>
+          <p data-i18n="f4_d">Comprueba nuevas versiones directamente desde GitHub Releases al abrir el launcher o desde Ajustes.</p>
+        </div>
       </article>
-      <article class="card reveal" style="transition-delay: 0.22s">
-        <div class="card-icon c-mint">↻</div>
-        <h3 data-i18n="f4_t">Actualizaciones OTA</h3>
-        <p data-i18n="f4_d">Comprueba nuevas versiones directamente desde GitHub Releases al abrir el launcher o desde Ajustes.</p>
+      <article class="card reveal" style="transition-delay: 0.2s">
+        <div class="card-icon" style="background: rgba(251, 191, 36, 0.2);"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="6" rx="1.5" fill="#4ade80"/><rect x="5" y="10" width="14" height="9" rx="1.5" fill="#b45309"/><rect x="8" y="10" width="3" height="2.5" fill="#4ade80"/><rect x="14" y="10" width="3" height="3" fill="#4ade80"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="f5_t">Instancias y loaders</h3>
+          <p data-i18n="f5_d">Múltiples instancias con Fabric, Forge y Vanilla, cuentas Microsoft, Ely.by u offline.</p>
+        </div>
       </article>
-      <article class="card reveal" style="transition-delay: 0.28s">
-        <div class="card-icon c-peach">⬡</div>
-        <h3 data-i18n="f5_t">Instancias y loaders</h3>
-        <p data-i18n="f5_d">Múltiples instancias con Fabric, Forge y Vanilla, cuentas Microsoft, Ely.by u offline.</p>
+    </section>
+
+    <h2 class="section-title reveal" data-i18n="dl_title">Descargas para todos los sistemas</h2>
+    <section class="dl-grid reveal" id="downloads">
+      <article class="dl-card">
+        <div class="dl-head">
+          <div class="dl-badge dl-badge-plain"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00a4ef" d="M3 5.5 10.6 4.4v7.1H3V5.5z"/><path fill="#0078d4" d="M11.6 4.3 21 3v8.5h-9.4V4.3z"/><path fill="#0078d4" d="M3 12.5h7.6v7.1L3 18.5v-6z"/><path fill="#50e6ff" d="M11.6 12.5H21V21l-9.4-1.3v-7.2z"/></svg></div>
+          <div>
+            <h3>Windows</h3>
+            <small>x64 · ARM64</small>
+          </div>
+        </div>
+        <div class="dl-links" id="dl-win-list">
+          <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest"><span>Instalador (MSVC x64)</span><span>.exe</span></a>
+          <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest"><span>Portable (MSVC x64)</span><span>.zip</span></a>
+          <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest"><span>ARM64 Instalador</span><span>.exe</span></a>
+        </div>
       </article>
+      <article class="dl-card">
+        <div class="dl-head">
+          <div class="dl-badge dl-badge-plain"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#334155" d="M12 2.4c-2.4 0-3.6 1.8-3.6 4.2 0 1.4.3 2.5.1 3.3-.6 1.5-2.7 3.6-2.7 6.3 0 2.3 1.7 3.8 3.6 4.2h5.2c1.9-.4 3.6-1.9 3.6-4.2 0-2.7-2.1-4.8-2.7-6.3-.2-.8.1-1.9.1-3.3 0-2.4-1.2-4.2-3.6-4.2z"/><ellipse cx="12" cy="15.7" rx="3.4" ry="4.1" fill="#f8fafc"/><circle cx="10.5" cy="6.9" r="1" fill="#f8fafc"/><circle cx="13.5" cy="6.9" r="1" fill="#f8fafc"/><circle cx="10.6" cy="7" r="0.45" fill="#0f172a"/><circle cx="13.4" cy="7" r="0.45" fill="#0f172a"/><path fill="#f59e0b" d="M10.2 8.9c0-.5.8-.9 1.8-.9s1.8.4 1.8.9c0 .7-.8 1.5-1.8 1.5s-1.8-.8-1.8-1.5z"/><ellipse cx="8.6" cy="19.8" rx="2.1" ry="1.2" fill="#f59e0b"/><ellipse cx="15.4" cy="19.8" rx="2.1" ry="1.2" fill="#f59e0b"/></svg></div>
+          <div>
+            <h3>Linux</h3>
+            <small>AppImage · Portable</small>
+          </div>
+        </div>
+        <div class="dl-links" id="dl-linux-list">
+          <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest"><span>AppImage (x86_64)</span><span>.AppImage</span></a>
+          <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest"><span>AppImage (ARM64)</span><span>.AppImage</span></a>
+          <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest"><span>Portable Qt6</span><span>.tar.gz</span></a>
+        </div>
+      </article>
+      <article class="dl-card">
+        <div class="dl-head">
+          <div class="dl-badge dl-badge-plain"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#e2e8f0" d="M16.4 12.7c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.5-1.6-3-1.6-1.3-.1-2.5.8-3.1.8-.7 0-1.7-.7-2.7-.7-1.4 0-2.7.8-3.4 2.1-1.5 2.5-.4 6.2 1 8.2.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7 1.2 0 1.6.7 2.7.7 1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3 0 0-2.2-.8-2.2-3.3z"/><path fill="#94a3b8" d="M14.3 6.5c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.6.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg></div>
+          <div>
+            <h3>macOS</h3>
+            <small>Universal</small>
+          </div>
+        </div>
+        <div class="dl-links" id="dl-mac-list">
+          <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest"><span>Imagen de disco</span><span>.dmg</span></a>
+          <a href="https://github.com/Shouko-Nishimiya-X/Material-You-Launcher/releases/latest"><span>Comprimido</span><span>.zip</span></a>
+        </div>
+      </article>
+    </section>
+
+    <h2 class="section-title reveal" data-i18n="team_title">Creador y colaboradores</h2>
+    <section class="people-grid reveal" id="contributors" aria-label="Creador y colaboradores">
+      <a class="person-card owner" href="https://github.com/Shouko-Nishimiya-X" target="_blank" rel="noopener">
+        <img src="https://github.com/Shouko-Nishimiya-X.png?size=96" alt="Shouko-Nishimiya-X" />
+        <div class="person-info">
+          <span class="person-name">Shouko-Nishimiya-X</span>
+          <span class="person-role" data-i18n="role_owner">Creador</span>
+        </div>
+      </a>
     </section>
 
     <footer>
@@ -567,21 +1079,37 @@
     </footer>
   </div>
 
+  <div class="modal-backdrop" id="releases-modal" role="dialog" aria-modal="true" aria-labelledby="releases-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="releases-title" data-i18n="btn_releases">Todas las releases</h2>
+        <button class="modal-close" id="close-releases" type="button" aria-label="Cerrar">×</button>
+      </div>
+      <div class="modal-body" id="releases-list">
+        <p style="color:var(--muted);font-size:0.9rem;">Cargando releases…</p>
+      </div>
+    </div>
+  </div>
+
   <script>
     const copy = {
       es: {
-        nav_code: "Código",
+        nav_code: "Ver código fuente",
         hero_title: 'Tu Minecraft, <span class="accent">a tu color.</span>',
         hero_lead: "Un launcher no oficial con diseño Material 3 Expressive, color dinámico Monet desde tu fondo de pantalla, iconos pastel a color y física spring en cada interacción.",
         btn_download: "Descargar última versión",
         btn_releases: "Todas las releases",
         features_title: "Qué incluye la experiencia",
+        dl_title: "Descargas para todos los sistemas",
+        team_title: "Creador y colaboradores",
+        role_owner: "Creador",
+        role_contrib: "Colaborador",
         f1_t: "Color dinámico Monet",
-        f1_d: "Extrae tu paleta OKLab/LCH del fondo de pantalla en Windows y tiñe superficies, botones y formas animadas.",
+        f1_d: "Extrae los colores de tu fondo de pantalla en Windows y tiñe superficies, botones y formas animadas.",
         f2_t: "Física spring expresiva",
         f2_d: "Menús, submenús, tooltips, transiciones y botones con rebote elástico y shape morph al presionar.",
         f3_t: "Iconos pastel a color",
-        f3_d: "Barra lateral animada y tema integrado m3_color con iconos SVG a color estilo Material You.",
+        f3_d: "Barra lateral animada y paquete integrado de iconos SVG a color estilo Material You.",
         f4_t: "Actualizaciones OTA",
         f4_d: "Comprueba nuevas versiones directamente desde GitHub Releases al abrir el launcher o desde Ajustes.",
         f5_t: "Instancias y loaders",
@@ -593,18 +1121,22 @@
         dl_mac: "Descargar para macOS"
       },
       en: {
-        nav_code: "Source",
+        nav_code: "View source code",
         hero_title: 'Your Minecraft, <span class="accent">in your color.</span>',
         hero_lead: "An unofficial launcher crafted with Material 3 Expressive design, dynamic Monet wallpaper colors, pastel icons, and spring physics on every interaction.",
         btn_download: "Download latest",
         btn_releases: "All releases",
         features_title: "What's inside",
+        dl_title: "Downloads for every OS",
+        team_title: "Creator & contributors",
+        role_owner: "Creator",
+        role_contrib: "Contributor",
         f1_t: "Dynamic Monet color",
-        f1_d: "Extracts an OKLab/LCH palette from your Windows wallpaper and tints surfaces, buttons, and morphing shapes.",
+        f1_d: "Extracts colors from your Windows wallpaper and tints surfaces, buttons, and morphing shapes.",
         f2_t: "Expressive spring physics",
         f2_d: "Menus, submenus, tooltips, transitions, and buttons with elastic rebound and shape morph on press.",
         f3_t: "Pastel color icons",
-        f3_d: "Animated navigation rail and built-in m3_color icon pack with rounded Material You SVGs.",
+        f3_d: "Animated navigation rail and built-in pack of rounded Material You color SVGs.",
         f4_t: "OTA updates",
         f4_d: "Checks GitHub Releases automatically on launch or manually anytime from Settings.",
         f5_t: "Instances & loaders",
@@ -682,8 +1214,106 @@
           dlBtn.href = match.browser_download_url;
           dlBtn.textContent = label;
         }
+        const winList = document.getElementById("dl-win-list");
+        const linuxList = document.getElementById("dl-linux-list");
+        const macList = document.getElementById("dl-mac-list");
+        const winItems = assets.filter(a => /Windows/i.test(a.name));
+        const linuxItems = assets.filter(a => /Linux/i.test(a.name) && !/\.zsync$/i.test(a.name));
+        const macItems = assets.filter(a => /macOS/i.test(a.name));
+
+        const renderLinks = (el, items) => {
+          if (!el || !items.length) return;
+          el.innerHTML = "";
+          items.forEach(a => {
+            const link = document.createElement("a");
+            link.href = a.browser_download_url;
+            const ext = (a.name.match(/\.(exe|zip|AppImage|tar\.gz|dmg)$/i) || ["", "file"])[1];
+            const clean = a.name
+              .replace(/^MaterialMinecraftLauncher-/i, "")
+              .replace(/-?\d+\.\d+\.\d+/g, "")
+              .replace(/\.(exe|zip|AppImage|tar\.gz|dmg)$/i, "")
+              .replace(/-/g, " ");
+            link.innerHTML = `<span>${clean}</span><span>.${ext}</span>`;
+            el.appendChild(link);
+          });
+        };
+        renderLinks(winList, winItems);
+        renderLinks(linuxList, linuxItems);
+        renderLinks(macList, macItems);
+
       })
       .catch(() => {});
+
+    // Load GitHub contributors dynamically (excluding owner who is pinned first)
+    fetch("https://api.github.com/repos/Shouko-Nishimiya-X/Material-You-Launcher/contributors?per_page=18")
+      .then(r => r.ok ? r.json() : [])
+      .then(list => {
+        const container = document.getElementById("contributors");
+        if (!Array.isArray(list) || !container) return;
+        list
+          .filter(u => u && u.login && u.login.toLowerCase() !== "shouko-nishimiya-x" && u.type === "User")
+          .slice(0, 12)
+          .forEach(user => {
+            const a = document.createElement("a");
+            a.className = "person-card";
+            a.href = user.html_url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.innerHTML = `<img src="${user.avatar_url}&s=96" alt="${user.login}" loading="lazy" />` +
+              `<div class="person-info"><span class="person-name">${user.login}</span>` +
+              `<span class="person-role" data-i18n="role_contrib">${copy[currentLang].role_contrib}</span></div>`;
+            container.appendChild(a);
+          });
+      })
+      .catch(() => {});
+
+    // In-page Releases modal
+    const relModal = document.getElementById("releases-modal");
+    const relList = document.getElementById("releases-list");
+    let releasesLoaded = false;
+
+    function openReleases() {
+      relModal.classList.add("open");
+      if (releasesLoaded) return;
+      releasesLoaded = true;
+      fetch("https://api.github.com/repos/Shouko-Nishimiya-X/Material-You-Launcher/releases?per_page=20")
+        .then(r => r.ok ? r.json() : [])
+        .then(items => {
+          relList.innerHTML = "";
+          if (!Array.isArray(items) || !items.length) {
+            relList.innerHTML = `<p style="color:var(--muted);">${currentLang === "es" ? "No se encontraron releases." : "No releases found."}</p>`;
+            return;
+          }
+          items.filter(r => !r.draft).forEach(rel => {
+            const box = document.createElement("div");
+            box.className = "rel-item";
+            const date = rel.published_at ? new Date(rel.published_at).toLocaleDateString(currentLang === "es" ? "es-ES" : "en-US") : "";
+            const notes = (rel.body || "").trim().slice(0, 420);
+            const assets = (rel.assets || []).filter(a => !/\.zsync$/i.test(a.name));
+            const assetLinks = assets.map(a => {
+              const label = a.name
+                .replace(/^MaterialMinecraftLauncher-/i, "")
+                .replace(/-?\d+\.\d+\.\d+/g, "")
+                .replace(/-/g, " ");
+              return `<a href="${a.browser_download_url}">${label}</a>`;
+            }).join("");
+            box.innerHTML =
+              `<div class="rel-top"><span class="rel-tag">${rel.tag_name}</span><span class="rel-date">${date}</span></div>` +
+              (notes ? `<div class="rel-notes">${notes.replace(/</g, "&lt;")}</div>` : "") +
+              (assetLinks ? `<div class="rel-assets">${assetLinks}</div>` : "");
+            relList.appendChild(box);
+          });
+        })
+        .catch(() => {
+          releasesLoaded = false;
+          relList.innerHTML = `<p style="color:var(--muted);">${currentLang === "es" ? "No se pudieron cargar las releases." : "Could not load releases."}</p>`;
+        });
+    }
+
+    document.getElementById("open-releases").addEventListener("click", openReleases);
+    document.getElementById("close-releases").addEventListener("click", () => relModal.classList.remove("open"));
+    relModal.addEventListener("click", e => { if (e.target === relModal) relModal.classList.remove("open"); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") relModal.classList.remove("open"); });
   </script>
 </body>
 </html>
