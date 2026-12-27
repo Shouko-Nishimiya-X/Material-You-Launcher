@@ -353,11 +353,11 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     setOrganizationDomain(BuildConfig.LAUNCHER_DOMAIN);
     setApplicationName(BuildConfig.LAUNCHER_NAME);
     const QString displayName = BuildConfig.VERSION_CODENAME.isEmpty()
-                                    ? QString("%1 %2").arg(BuildConfig.LAUNCHER_DISPLAYNAME, BuildConfig.printableVersionString())
+                                    ? QString("%1 %2").arg(BuildConfig.LAUNCHER_DISPLAYNAME, (BuildConfig.printableVersionString().startsWith(QLatin1Char('v'), Qt::CaseInsensitive) ? BuildConfig.printableVersionString() : (QStringLiteral("v") + BuildConfig.printableVersionString())))
                                     : QString("%1 %2 %3").arg(BuildConfig.LAUNCHER_DISPLAYNAME, BuildConfig.VERSION_CODENAME,
-                                                             BuildConfig.printableVersionString());
+                                                             (BuildConfig.printableVersionString().startsWith(QLatin1Char('v'), Qt::CaseInsensitive) ? BuildConfig.printableVersionString() : (QStringLiteral("v") + BuildConfig.printableVersionString())));
     setApplicationDisplayName(displayName);
-    setApplicationVersion(BuildConfig.printableVersionString() + "\n" + BuildConfig.GIT_COMMIT);
+    setApplicationVersion((BuildConfig.printableVersionString().startsWith(QLatin1Char('v'), Qt::CaseInsensitive) ? BuildConfig.printableVersionString() : (QStringLiteral("v") + BuildConfig.printableVersionString())) + "\n" + BuildConfig.GIT_COMMIT);
     setDesktopFileName(BuildConfig.LAUNCHER_APPID);
 
     // Don't quit on hiding the last window

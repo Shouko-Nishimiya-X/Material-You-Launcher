@@ -301,7 +301,7 @@ void AppearanceWidget::updateConsolePreview()
         workCursor.insertBlock();
     };
 
-    print(QString("%1 version: %2\n").arg(BuildConfig.LAUNCHER_DISPLAYNAME, BuildConfig.printableVersionString()), MessageLevel::Launcher);
+    const QString pv = BuildConfig.printableVersionString(); print(QString("%1 version: %2\n").arg(BuildConfig.LAUNCHER_DISPLAYNAME, pv.startsWith(QLatin1Char('v'), Qt::CaseInsensitive) ? pv : (QStringLiteral("v") + pv)), MessageLevel::Launcher);
 
     QDate today = QDate::currentDate();
 

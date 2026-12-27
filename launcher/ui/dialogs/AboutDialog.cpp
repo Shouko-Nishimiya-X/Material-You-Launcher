@@ -92,7 +92,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent), ui(new Ui::AboutDia
     ui->icon->setPixmap(APPLICATION->logo().pixmap(64));
     ui->title->setText(launcherName);
 
-    const QString version = BuildConfig.printableVersionString();
+    const QString rawVersion = BuildConfig.printableVersionString(); const QString version = rawVersion.startsWith(QLatin1Char('v'), Qt::CaseInsensitive) ? rawVersion : (QStringLiteral("v") + rawVersion);
     ui->versionLabel->setText(BuildConfig.VERSION_CODENAME.isEmpty()
                                   ? version
                                   : QString("%1 %2").arg(BuildConfig.VERSION_CODENAME, version));
