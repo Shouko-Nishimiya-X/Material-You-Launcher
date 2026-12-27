@@ -37,14 +37,29 @@ UpdateAvailableDialog::UpdateAvailableDialog(const QString& currentVersion,
 
     QString launcherName = BuildConfig.LAUNCHER_DISPLAYNAME;
 
+    auto withV = [](const QString& v) -> QString {
+        const QString t = v.trimmed();
+        if (t.isEmpty())
+            return t;
+        return t.startsWith('v', Qt::CaseInsensitive) ? (QStringLiteral("v") + t.mid(1)) : (QStringLiteral("v") + t);
+    };
+
     ui->headerLabel->setText(tr("A new version of %1 is available!").arg(launcherName));
     ui->versionAvailableLabel->setText(
-        tr("Version %1 is now available - you have %2 . Would you like to download it now?").arg(availableVersion).arg(currentVersion));
+        tr("Version %1 is now available - you have %2. Would you like to download it now?")
+            .arg(withV(availableVersion), withV(currentVersion)));
     ui->icon->setPixmap(QIcon::fromTheme("checkupdate").pixmap(64));
 
-    auto releaseNotesHtml = markdownToHTML(releaseNotes);
-    ui->releaseNotes->setHtml(StringUtils::htmlListPatch(releaseNotesHtml));
-    ui->releaseNotes->setOpenExternalLinks(true);
+    if (releaseNotes.trimmed().isEmpty()) {
+        ui->releaseNotesLabel->hide();
+        ui->releaseNotes->hide();
+        adjustSize();
+    } else {
+        auto releaseNotesHtml = markdownToHTML(releaseNotes);
+        ui->releaseNotes->setHtml(StringUtils::htmlListPatch(releaseNotesHtml));
+        ui->releaseNotes->setOpenExternalLinks(true);
+        ui->releaseNotes->setMaximumHeight(140);
+    }
 
     connect(ui->skipButton, &QPushButton::clicked, this, [this]() {
         setResult(ResultCode::Skip);

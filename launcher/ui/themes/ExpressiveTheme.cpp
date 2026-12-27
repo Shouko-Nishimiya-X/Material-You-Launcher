@@ -72,8 +72,6 @@ QTabBar::tab { border: 1px solid transparent; padding: 7px 18px; border-radius: 
 QTabBar::tab:selected { background-color: #4a4458; color: #e8def8; }
 QScrollBar:vertical { width: 10px; background: transparent; }
 QScrollBar:horizontal { height: 10px; background: transparent; }
-QScrollBar::handle { background-color: #49454f; border-radius: 5px; min-height: 30px; min-width: 30px; }
-QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 WideBar { border: none; spacing: 4px; padding: 4px; background: transparent; }
 WideBar QToolButton { background-color: #2b2930; color: #e6e0e9; border: 1px solid transparent; border-radius: 14px; padding: 6px 14px; min-height: 24px; min-width: 130px; text-align: left; }
 WideBar QToolButton:hover { background-color: #4a4458; }
@@ -85,19 +83,6 @@ QTreeView::item:hover, QTableView::item:hover, QListView::item:hover { backgroun
 QTreeView::item:selected, QTableView::item:selected, QListView::item:selected { background-color: #4f378b; color: #e8def8; }
 QHeaderView::section { background-color: #2b2930; color: #cac4d0; border: none; padding: 7px 10px; }
 QProgressBar { background-color: #36343b; color: #e6e0e9; border: none; border-radius: 6px; text-align: center; min-height: 12px; }
-QProgressBar::chunk { background-color: #d0bcff; border-radius: 6px; }
-QSlider::groove:horizontal { background-color: #36343b; height: 14px; border-radius: 7px; }
-QSlider::sub-page:horizontal { background-color: #4f378b; height: 14px; border-radius: 7px; margin-right: 4px; }
-QSlider::add-page:horizontal { background-color: #36343b; height: 14px; border-radius: 7px; margin-left: 4px; }
-QSlider::handle:horizontal { background-color: #d0bcff; width: 6px; height: 28px; margin: -7px 3px; border-radius: 3px; }
-QSlider::handle:horizontal:hover { background-color: #e8def8; }
-QSlider::handle:horizontal:pressed { background-color: #ffffff; width: 4px; }
-QSlider::groove:vertical { background-color: #36343b; width: 14px; border-radius: 7px; }
-QSlider::sub-page:vertical { background-color: #4f378b; width: 14px; border-radius: 7px; margin-bottom: 4px; }
-QSlider::add-page:vertical { background-color: #36343b; width: 14px; border-radius: 7px; margin-top: 4px; }
-QSlider::handle:vertical { background-color: #d0bcff; width: 28px; height: 6px; margin: 3px -7px; border-radius: 3px; }
-QSlider::handle:vertical:hover { background-color: #e8def8; }
-QSlider::handle:vertical:pressed { background-color: #ffffff; height: 4px; }
 QStatusBar { background-color: #1d1b20; color: #cac4d0; border-top: 1px solid #49454f; padding: 2px 8px; }
 QToolTip { background-color: #322f35; color: #e6e0e9; border: 1px solid #49454f; border-radius: 10px; padding: 6px 12px; }
 QSplitter::handle { background-color: #49454f; border-radius: 2px; }

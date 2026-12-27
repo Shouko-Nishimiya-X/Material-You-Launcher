@@ -349,6 +349,8 @@ PrismUpdaterApp::PrismUpdaterApp(int& argc, char** argv) : QApplication(argc, ar
     m_printOnly = parser.isSet("list");
     auto userVersion = parser.value("install-version");
     if (!userVersion.isEmpty()) {
+        if (userVersion.startsWith('v', Qt::CaseInsensitive))
+            userVersion.remove(0, 1);
         m_userSelectedVersion = Version(userVersion);
     }
     m_selectUI = parser.isSet("select-ui");
@@ -356,6 +358,9 @@ PrismUpdaterApp::PrismUpdaterApp(int& argc, char** argv) : QApplication(argc, ar
 
     auto version = parser.value("prism-version");
     if (!version.isEmpty()) {
+        version = version.trimmed();
+        if (version.startsWith('v', Qt::CaseInsensitive))
+            version.remove(0, 1);
         if (version.contains('-')) {
             auto index = version.indexOf('-');
             m_prsimVersionChannel = version.mid(index + 1);
@@ -1287,7 +1292,10 @@ Result<int> PrismUpdaterApp::parseReleasePage(const QByteArray* response)
         TRY_INTO(release.draft, Json::requireBoolean(obj, "draft"))
         TRY_INTO(release.prerelease, Json::requireBoolean(obj, "prerelease"))
         release.body = obj["body"].toString();
-        release.version = Version(release.tag_name);
+        auto cleanTag = release.tag_name.trimmed();
+        if (cleanTag.startsWith('v', Qt::CaseInsensitive))
+            cleanTag.remove(0, 1);
+        release.version = Version(cleanTag);
 
         TRY_INTO(const auto& releaseAssetsObj, Json::requireArray(obj, "assets"))
         for (auto assetJson : releaseAssetsObj) {

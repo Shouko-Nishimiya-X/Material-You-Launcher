@@ -21,7 +21,7 @@
 #include <QProxyStyle>
 #include <iostream>
 
-/// Used to override platform-specific behaviours which the launcher does work well with.
+/// Used to override platform-specific behaviours and draw Material 3 Expressive controls globally.
 class HintOverrideProxyStyle : public QProxyStyle {
     Q_OBJECT
    public:
@@ -31,4 +31,23 @@ class HintOverrideProxyStyle : public QProxyStyle {
                   const QStyleOption* option = nullptr,
                   const QWidget* widget = nullptr,
                   QStyleHintReturn* returnData = nullptr) const override;
+
+    int pixelMetric(PixelMetric metric,
+                    const QStyleOption* option = nullptr,
+                    const QWidget* widget = nullptr) const override;
+
+    void drawPrimitive(PrimitiveElement element,
+                       const QStyleOption* option,
+                       QPainter* painter,
+                       const QWidget* widget = nullptr) const override;
+
+    void drawControl(ControlElement element,
+                     const QStyleOption* option,
+                     QPainter* painter,
+                     const QWidget* widget = nullptr) const override;
+
+    void drawComplexControl(ComplexControl control,
+                            const QStyleOptionComplex* option,
+                            QPainter* painter,
+                            const QWidget* widget = nullptr) const override;
 };
