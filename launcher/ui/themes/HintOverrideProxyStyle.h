@@ -19,13 +19,19 @@
 #pragma once
 
 #include <QProxyStyle>
+#include <QString>
 #include <iostream>
 
-/// Used to override platform-specific behaviours and draw Material 3 Expressive controls globally.
+/// Global Material You + Pixel glassmorphism & motion style for all launcher widgets.
 class HintOverrideProxyStyle : public QProxyStyle {
     Q_OBJECT
    public:
     explicit HintOverrideProxyStyle(QStyle* style);
+
+    /// Shows an animated Pixel / Material You glass toast notification above `parent`.
+    static void showToast(QWidget* parent, const QString& message, int durationMs = 2600);
+
+    void polish(QWidget* widget) override;
 
     int styleHint(QStyle::StyleHint hint,
                   const QStyleOption* option = nullptr,

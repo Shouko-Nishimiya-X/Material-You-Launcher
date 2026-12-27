@@ -19,13 +19,27 @@
 #include "HintOverrideProxyStyle.h"
 #include "Monet.h"
 
+#include <QAbstractButton>
+#include <QCheckBox>
+#include <QDialog>
+#include <QEvent>
+#include <QGraphicsOpacityEffect>
+#include <QLabel>
+#include <QLinearGradient>
+#include <QMenu>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPropertyAnimation>
+#include <QPushButton>
+#include <QRadioButton>
 #include <QSlider>
 #include <QStyleOptionButton>
 #include <QStyleOptionProgressBar>
 #include <QStyleOptionSlider>
 #include <QStyleOptionTab>
+#include <QTimer>
+#include <QVariantAnimation>
+#include <QWidget>
 #include <algorithm>
 #include <cmath>
 
@@ -37,6 +51,9 @@ struct M3Palette {
     QColor inactive;
     QColor outline;
     QColor container;
+    QColor glassTop;
+    QColor glassBottom;
+    QColor glassBorder;
     bool isDark;
 };
 
@@ -51,6 +68,11 @@ M3Palette m3Colors(const QStyleOption* opt)
     c.outline = isDark ? Monet::tint(QColor("#938f99")) : Monet::tint(QColor("#79747e"));
     c.inactive = c.primary;
     c.inactive.setAlpha(isDark ? 68 : 58);
+
+    // Pixel / Material You translucent frosted glass tokens
+    c.glassTop = isDark ? Monet::tint(QColor(46, 42, 58, 224)) : QColor(255, 255, 255, 232);
+    c.glassBottom = isDark ? Monet::tint(QColor(24, 22, 32, 236)) : Monet::tint(QColor(242, 238, 250, 238));
+    c.glassBorder = isDark ? QColor(255, 255, 255, 38) : QColor(0, 0, 0, 26);
 
     if (opt && !(opt->state & QStyle::State_Enabled)) {
         c.primary.setAlpha(96);
@@ -91,11 +113,169 @@ QPainterPath m3TrackPath(const QRectF& r, qreal rTL, qreal rTR, qreal rBR, qreal
     return p;
 }
 
+void drawGlassPanel(QPainter* painter, const QRectF& rect, qreal radius, const M3Palette& c, bool highlight = false)
+{
+    QLinearGradient grad(rect.topLeft(), rect.bottomRight());
+    grad.setColorAt(0.0, highlight ? c.container : c.glassTop);
+    grad.setColorAt(1.0, c.glassBottom);
+    painter->setPen(QPen(highlight ? c.primary : c.glassBorder, 1.0));
+    painter->setBrush(grad);
+    painter->drawRoundedRect(rect, radius, radius);
+
+    // Subtle Pixel specular highlight along top edge
+    QColor spec = Qt::white;
+    spec.setAlpha(c.isDark ? 34 : 110);
+    painter->setPen(QPen(spec, 1.0));
+    painter->drawLine(QPointF(rect.left() + radius, rect.top() + 1.0),
+                      QPointF(rect.right() - radius, rect.top() + 1.0));
+}
+
+// Smooth spring-like animation helper for menus, submenus, dialogs, and toggles
+class M3MotionFilter : public QObject {
+   public:
+    explicit M3MotionFilter(QObject* parent = nullptr) : QObject(parent) {}
+
+   protected:
+    bool eventFilter(QObject* obj, QEvent* event) override
+    {
+        auto* w = qobject_cast<QWidget*>(obj);
+        if (!w)
+            return false;
+
+        if (event->type() == QEvent::Show) {
+            if (qobject_cast<QMenu*>(w) || qobject_cast<QDialog*>(w)) {
+                auto* anim = new QPropertyAnimation(w, "windowOpacity", w);
+                anim->setDuration(qobject_cast<QMenu*>(w) ? 180 : 220);
+                anim->setStartValue(0.0);
+                anim->setEndValue(1.0);
+                anim->setEasingCurve(QEasingCurve::OutBack);
+                anim->start(QAbstractAnimation::DeleteWhenStopped);
+            }
+        } else if (event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonRelease ||
+                   event->type() == QEvent::Enter || event->type() == QEvent::Leave) {
+            if (auto* btn = qobject_cast<QAbstractButton*>(w)) {
+                const bool pressed = (event->type() == QEvent::MouseButtonPress);
+                const bool hovered = (event->type() == QEvent::Enter || event->type() == QEvent::MouseButtonRelease);
+                const qreal target = pressed ? 1.0 : (hovered ? 0.5 : 0.0);
+                auto* anim = new QVariantAnimation(btn);
+                anim->setDuration(pressed ? 110 : 190);
+                anim->setStartValue(btn->property("_m3Anim").toReal());
+                anim->setEndValue(target);
+                anim->setEasingCurve(pressed ? QEasingCurve::OutQuad : QEasingCurve::OutBack);
+                QObject::connect(anim, &QVariantAnimation::valueChanged, btn, [btn](const QVariant& v) {
+                    btn->setProperty("_m3Anim", v.toReal());
+                    btn->update();
+                });
+                anim->start(QAbstractAnimation::DeleteWhenStopped);
+            }
+        } else if (event->type() == QEvent::FocusIn || event->type() == QEvent::FocusOut) {
+            w->update();
+        }
+        return false;
+    }
+};
+
+M3MotionFilter* globalMotionFilter()
+{
+    static auto* filter = new M3MotionFilter();
+    return filter;
+}
+
 }  // namespace
 
 HintOverrideProxyStyle::HintOverrideProxyStyle(QStyle* style) : QProxyStyle(style)
 {
     setObjectName(baseStyle()->objectName());
+}
+
+void HintOverrideProxyStyle::showToast(QWidget* parent, const QString& message, int durationMs)
+{
+    if (!parent || message.isEmpty())
+        return;
+
+    QWidget* host = parent->window() ? parent->window() : parent;
+    auto* toast = new QLabel(message, host);
+    toast->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+    toast->setAttribute(Qt::WA_DeleteOnClose, true);
+    toast->setAlignment(Qt::AlignCenter);
+
+    QColor bg = Monet::tint(QColor("#2b2930"));
+    bg.setAlpha(232);
+    QColor border = Monet::tint(QColor("#d0bcff"));
+    border.setAlpha(110);
+    toast->setStyleSheet(QStringLiteral(
+                             "QLabel {"
+                             "  background-color: rgba(%1,%2,%3,%4);"
+                             "  color: #f5eff7;"
+                             "  border: 1px solid rgba(%5,%6,%7,%8);"
+                             "  border-radius: 18px;"
+                             "  padding: 10px 20px;"
+                             "  font-weight: 600;"
+                             "  font-size: 13px;"
+                             "}")
+                             .arg(bg.red())
+                             .arg(bg.green())
+                             .arg(bg.blue())
+                             .arg(bg.alpha())
+                             .arg(border.red())
+                             .arg(border.green())
+                             .arg(border.blue())
+                             .arg(border.alpha()));
+    toast->adjustSize();
+
+    const int x = (host->width() - toast->width()) / 2;
+    const int endY = std::max(16, host->height() - toast->height() - 34);
+    const int startY = endY + 26;
+    toast->move(x, startY);
+
+    auto* fx = new QGraphicsOpacityEffect(toast);
+    fx->setOpacity(0.0);
+    toast->setGraphicsEffect(fx);
+    toast->show();
+    toast->raise();
+
+    auto* moveIn = new QPropertyAnimation(toast, "pos", toast);
+    moveIn->setDuration(260);
+    moveIn->setStartValue(QPoint(x, startY));
+    moveIn->setEndValue(QPoint(x, endY));
+    moveIn->setEasingCurve(QEasingCurve::OutBack);
+    moveIn->start(QAbstractAnimation::DeleteWhenStopped);
+
+    auto* fadeIn = new QPropertyAnimation(fx, "opacity", toast);
+    fadeIn->setDuration(200);
+    fadeIn->setStartValue(0.0);
+    fadeIn->setEndValue(1.0);
+    fadeIn->setEasingCurve(QEasingCurve::OutCubic);
+    fadeIn->start(QAbstractAnimation::DeleteWhenStopped);
+
+    QTimer::singleShot(std::max(800, durationMs), toast, [toast, fx]() {
+        auto* fadeOut = new QPropertyAnimation(fx, "opacity", toast);
+        fadeOut->setDuration(240);
+        fadeOut->setStartValue(1.0);
+        fadeOut->setEndValue(0.0);
+        fadeOut->setEasingCurve(QEasingCurve::InCubic);
+        QObject::connect(fadeOut, &QPropertyAnimation::finished, toast, &QWidget::close);
+        fadeOut->start(QAbstractAnimation::DeleteWhenStopped);
+    });
+}
+
+void HintOverrideProxyStyle::polish(QWidget* widget)
+{
+    QProxyStyle::polish(widget);
+    if (!widget)
+        return;
+
+    if (qobject_cast<QMenu*>(widget)) {
+        widget->setAttribute(Qt::WA_TranslucentBackground, true);
+        widget->installEventFilter(globalMotionFilter());
+    } else if (qobject_cast<QDialog*>(widget)) {
+        widget->installEventFilter(globalMotionFilter());
+    } else if (qobject_cast<QAbstractButton*>(widget)) {
+        widget->setAttribute(Qt::WA_Hover, true);
+        widget->installEventFilter(globalMotionFilter());
+    } else if (qobject_cast<QSlider*>(widget)) {
+        widget->setAttribute(Qt::WA_Hover, true);
+    }
 }
 
 int HintOverrideProxyStyle::styleHint(QStyle::StyleHint hint,
@@ -139,6 +319,11 @@ int HintOverrideProxyStyle::pixelMetric(PixelMetric metric,
             return 10;
         case QStyle::PM_ScrollBarSliderMin:
             return 28;
+        case QStyle::PM_MenuPanelWidth:
+            return 1;
+        case QStyle::PM_MenuHMargin:
+        case QStyle::PM_MenuVMargin:
+            return 6;
         default:
             return QProxyStyle::pixelMetric(metric, option, widget);
     }
@@ -154,6 +339,28 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
         return;
     }
 
+    // Pixel / Material You frosted glass menu & submenu panels
+    if (element == QStyle::PE_PanelMenu || element == QStyle::PE_FrameMenu) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        const auto c = m3Colors(option);
+        const QRectF r = QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5);
+        drawGlassPanel(painter, r, 16.0, c);
+        painter->restore();
+        return;
+    }
+
+    // Pixel / Material You glass tooltip pill
+    if (element == QStyle::PE_PanelTipLabel) {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        const auto c = m3Colors(option);
+        const QRectF r = QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5);
+        drawGlassPanel(painter, r, 10.0, c);
+        painter->restore();
+        return;
+    }
+
     if (element == QStyle::PE_IndicatorCheckBox) {
         painter->save();
         painter->setRenderHint(QPainter::Antialiasing, true);
@@ -161,11 +368,12 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
         const bool hovered = (option->state & QStyle::State_MouseOver);
         const bool checked = (option->state & QStyle::State_On);
         const bool partial = (option->state & QStyle::State_NoChange);
+        const qreal animT = widget ? widget->property("_m3Anim").toReal() : (hovered ? 0.5 : 0.0);
 
         const QRectF r = QRectF(option->rect).adjusted(2, 2, -2, -2);
-        if (hovered && (option->state & QStyle::State_Enabled)) {
+        if ((hovered || animT > 0.05) && (option->state & QStyle::State_Enabled)) {
             QColor halo = c.primary;
-            halo.setAlpha(38);
+            halo.setAlpha(int(26 + 24 * animT));
             painter->setPen(Qt::NoPen);
             painter->setBrush(halo);
             painter->drawEllipse(r.center(), r.width() * 0.72, r.height() * 0.72);
@@ -203,11 +411,12 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
         const auto c = m3Colors(option);
         const bool hovered = (option->state & QStyle::State_MouseOver);
         const bool checked = (option->state & QStyle::State_On);
+        const qreal animT = widget ? widget->property("_m3Anim").toReal() : (hovered ? 0.5 : 0.0);
 
         const QRectF r = QRectF(option->rect).adjusted(2, 2, -2, -2);
-        if (hovered && (option->state & QStyle::State_Enabled)) {
+        if ((hovered || animT > 0.05) && (option->state & QStyle::State_Enabled)) {
             QColor halo = c.primary;
-            halo.setAlpha(38);
+            halo.setAlpha(int(26 + 24 * animT));
             painter->setPen(Qt::NoPen);
             painter->setBrush(halo);
             painter->drawEllipse(r.center(), r.width() * 0.72, r.height() * 0.72);
@@ -237,6 +446,35 @@ void HintOverrideProxyStyle::drawControl(ControlElement element,
     if (!option || !painter) {
         QProxyStyle::drawControl(element, option, painter, widget);
         return;
+    }
+
+    // Animated Pixel / Material You glassmorphism pill buttons
+    if (element == QStyle::CE_PushButtonBevel) {
+        const auto* btn = qstyleoption_cast<const QStyleOptionButton*>(option);
+        if (btn && !(btn->features & QStyleOptionButton::Flat)) {
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            const auto c = m3Colors(option);
+            const bool pressed = (btn->state & QStyle::State_Sunken);
+            const bool hovered = (btn->state & QStyle::State_MouseOver);
+            const bool isDefault = (btn->features & QStyleOptionButton::DefaultButton);
+            const qreal animT = widget ? widget->property("_m3Anim").toReal() : 0.0;
+
+            const qreal inset = pressed ? 1.5 : 0.5;
+            const QRectF r = QRectF(btn->rect).adjusted(inset, inset, -inset, -inset);
+            const qreal rad = pressed ? std::min(12.0, r.height() * 0.36) : r.height() * 0.5;
+
+            if (isDefault) {
+                QColor fill = hovered ? (c.isDark ? c.primary.lighter(108) : c.primary.darker(108)) : c.primary;
+                painter->setPen(Qt::NoPen);
+                painter->setBrush(fill);
+                painter->drawRoundedRect(r, rad, rad);
+            } else {
+                drawGlassPanel(painter, r, rad, c, hovered || animT > 0.35);
+            }
+            painter->restore();
+            return;
+        }
     }
 
     // Material 3 Expressive linear progress bar (matching slider style)
@@ -398,7 +636,6 @@ void HintOverrideProxyStyle::drawComplexControl(ComplexControl control,
         const qreal handleCenter = left + handleThick * 0.5 + norm * usableSpan;
         const qreal handleLen = std::min(40.0, std::max(26.0, full.height() - 4.0));
 
-        // Active track (left: rounded outer, crisp inner corner)
         const QRectF activeRect(left,
                                 cy - trackThick * 0.5,
                                 std::max(0.0, (handleCenter - handleThick * 0.5 - gap) - left),
@@ -409,7 +646,6 @@ void HintOverrideProxyStyle::drawComplexControl(ComplexControl control,
             painter->drawPath(m3TrackPath(activeRect, outerR, innerR, innerR, outerR));
         }
 
-        // Inactive track (right: crisp inner corner, rounded outer)
         const qreal inactLeft = handleCenter + handleThick * 0.5 + gap;
         const QRectF inactiveRect(inactLeft,
                                   cy - trackThick * 0.5,
@@ -441,7 +677,6 @@ void HintOverrideProxyStyle::drawComplexControl(ComplexControl control,
             }
         }
 
-        // Tall thin vertical pill handle
         const QRectF handleRect(handleCenter - handleThick * 0.5,
                                 cy - handleLen * 0.5,
                                 handleThick,
